@@ -26,6 +26,7 @@ export function initInput() {
   // a touch on a "desktop" device switches to touch UI
   addEventListener('touchstart', () => {
     if (S.touch) return; S.touch = true; document.body.classList.add('touch');
+    if (S.online) { $('#chat').classList.add('chat-compact'); $('#chatToggle').textContent = 'CHAT'; $('#chatToggle').setAttribute('aria-expanded', 'false'); $('#chatToggle').setAttribute('aria-label', 'Open chat'); $('#chatInput').blur(); }
     if (S.state === 'play') { $('#touch').classList.remove('hide'); placeJB(); }
   }, { capture: true, passive: true });
   if (S.touch) document.body.classList.add('touch');

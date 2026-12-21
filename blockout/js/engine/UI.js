@@ -128,6 +128,14 @@ export function initMenu() {
   $('#watchLeave').addEventListener('click', toMenu);
   $('#watchJoin').addEventListener('click', () => startMatch({ online: true, room: S.room, map: S.mapId, mode: S.mode, bots: S.botFill, diff: S.cfg.diff }));
   const chatInput = $('#chatInput');
+  const chatBox = $('#chat'), chatToggle = $('#chatToggle');
+  chatToggle.addEventListener('click', () => {
+    const compact = chatBox.classList.toggle('chat-compact');
+    chatToggle.textContent = compact ? 'CHAT' : '−';
+    chatToggle.setAttribute('aria-expanded', String(!compact));
+    chatToggle.setAttribute('aria-label', compact ? 'Open chat' : 'Collapse chat');
+    if (compact) chatInput.blur(); else chatInput.focus();
+  });
   chatInput.addEventListener('focus', () => { S.chatTyping = true; });
   chatInput.addEventListener('blur', () => { S.chatTyping = false; });
   $('#chatForm').addEventListener('submit', e => { e.preventDefault(); if (sendChat(chatInput.value)) chatInput.value = ''; });

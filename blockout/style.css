@@ -78,4 +78,9 @@ button:disabled{opacity:.5;cursor:progress}
 #chatLog>div{overflow-wrap:anywhere}.chat-name{color:#82c3ff}#chatForm{display:flex;gap:5px;pointer-events:auto}
 #chatInput{flex:1;min-width:0;padding:7px 9px;border:1px solid #3c5272;border-radius:6px;background:#0c121b;color:#fff;font:inherit;font-size:12px;user-select:text;-webkit-user-select:text;touch-action:auto}
 #chatForm button{padding:6px 9px;font-size:10px}
-@media(max-width:600px){#watchBar{top:48px;left:10px;right:10px;max-width:none;flex-wrap:wrap}#watchName{flex:1 1 100%;order:-1}#chat{top:108px;width:min(330px,calc(100vw - 20px));left:10px;height:150px}}
+.chat-head button{padding:2px 7px;font-size:12px;line-height:1.2}
+#chat.chat-compact{top:56px;left:auto;right:12px;width:66px;height:34px;padding:3px 5px;gap:0}
+#chat.chat-compact .chat-head{height:100%;justify-content:center}
+#chat.chat-compact .chat-head b,#chat.chat-compact .chat-head span,#chat.chat-compact #chatLog,#chat.chat-compact #chatForm{display:none}
+#chat.chat-compact #chatToggle{width:100%;padding:5px 3px;font-size:10px}
+@media(max-width:600px){#watchBar{top:48px;left:10px;right:10px;max-width:none;flex-wrap:wrap}#watchName{flex:1 1 100%;order:-1}#chat{top:48px;left:auto;right:10px;width:min(280px,calc(100vw - 20px));height:150px}#chat.chat-compact{top:48px;width:62px;height:34px}#watchBar:not(.hide)~#chat{top:100px}}
