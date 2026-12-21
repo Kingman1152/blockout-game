@@ -1,12 +1,32 @@
 // Builds / tears down the current arena from a map definition (Maps.js).
-import { THREE, scene, boxGeo } from './Engine.js?v=1.3';
-import { MAPS } from './Maps.js?v=1.3';
+import { THREE, scene, boxGeo, applyGraphicsQuality, fitShadowMap } from './Engine.js?v=1.4';
+import { MAPS } from './Maps.js?v=1.4';
+import { GRAPHICS, makeSurfaceTexture } from './SurfaceTextures.js?v=1.4';
+import { S } from './gamestate.js?v=1.4';
 
 export const boxes = [], SPAWNS = [], PICKUP_SPOTS = [], CHEST_SPOTS = [];
 export const world = { half: 50, id: 'blockout', name: 'Blockout' };
 
-let objs = [], mats = {};
-const mat = col => mats[col] || (mats[col] = new THREE.MeshStandardMaterial({ color: col, roughness: .72, metalness: .12 }));
+export const MAP_SCALE = 1.3;
+let objs = [], mats = {}, textures = [], activeSurface = 'concrete', activeQuality = 'high', surfaceMaps = null;
+const SURFACE_BY_MAP = { warehouse: 'metal', colosseum: 'stone', labyrinth: 'tech', terraces: 'terrain', redrock: 'rock', skyport: 'metal', foundry: 'metal', overgrowth: 'terrain', frostline: 'ice', sunken: 'stone', mesa: 'rock', nightmarket: 'night', crater: 'rock', canyon: 'rock' };
+function getSurfaceMap() {
+  if (!surfaceMaps) {
+    const map = makeSurfaceTexture(activeSurface, activeQuality), bumpMap = map.clone();
+    bumpMap.colorSpace = THREE.NoColorSpace; bumpMap.needsUpdate = true;
+    textures.push(map, bumpMap); surfaceMaps = { map, bumpMap };
+  }
+  return surfaceMaps;
+}
+function material(col, surface = activeSurface) {
+  const key = `${col}:${surface}`;
+  if (mats[key]) return mats[key];
+  if (surface !== activeSurface) surfaceMaps = null;
+  activeSurface = surface;
+  const maps = getSurfaceMap();
+  return mats[key] = new THREE.MeshStandardMaterial({ color: col, map: maps.map, bumpMap: maps.bumpMap, bumpScale: GRAPHICS[activeQuality].bump, roughness: surface === 'metal' ? .66 : .78, metalness: surface === 'metal' || surface === 'tech' ? .18 : .05 });
+}
+const mat = col => material(col);
 function makeChamferedBox() {
   const s = new THREE.Shape(), a = .46;
   s.moveTo(-a, -a); s.lineTo(a, -a); s.lineTo(a, a); s.lineTo(-a, a); s.closePath();
@@ -35,25 +55,28 @@ function clear() {
     }
   }
   objs = []; for (const k in mats) mats[k].dispose(); mats = {};
+  for (const texture of textures) texture.dispose(); textures = []; surfaceMaps = null;
   boxes.length = 0; SPAWNS.length = 0; PICKUP_SPOTS.length = 0; CHEST_SPOTS.length = 0;
 }
 
 function box(cx, cz, w, d, h, y0 = 0, col = 0x5a6b82) {
+  // Keep raw collision boxes during map generation; builders use these to avoid
+  // overlaps. Collision bounds are expanded together after the full layout is built.
   boxes.push({ x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: cz + d / 2, y0, y1: y0 + h });
-  const m = new THREE.Mesh(coverGeo, mat(col)); m.scale.set(w, h, d); m.position.set(cx, y0 + h / 2, cz);
+  const m = new THREE.Mesh(coverGeo, mat(col)); m.scale.set(w * MAP_SCALE, h, d * MAP_SCALE); m.position.set(cx * MAP_SCALE, y0 + h / 2, cz * MAP_SCALE);
   m.castShadow = true; m.receiveShadow = true; m.userData.shared = true; scene.add(m); objs.push(m);
   // Colored top plates give cover, pillars, stairs and walls a finished edge across every arena.
   if (h >= 2 && w >= 2.5 && d >= 2.5 && w <= 32 && d <= 32) {
     const edge = new THREE.Mesh(coverGeo, mat(edgeColor(col)));
-    edge.scale.set(w * .88, .08, d * .88); edge.position.set(cx, y0 + h + .04, cz);
+    edge.scale.set(w * .88 * MAP_SCALE, .08, d * .88 * MAP_SCALE); edge.position.set(cx * MAP_SCALE, y0 + h + .04, cz * MAP_SCALE);
     edge.castShadow = true; edge.receiveShadow = true; edge.userData.shared = true; scene.add(edge); objs.push(edge);
   }
   // Medium cover gets inset-looking ID plates on each face, so structures read as built objects instead of raw blocks.
   if (h >= 2.5 && w >= 4 && d >= 4 && w <= 24 && d <= 24) {
     const y = y0 + h * .62, ph = Math.min(.38, h * .24), detail = mat(edgeColor(col));
     for (const side of [-1, 1]) {
-      const faceZ = new THREE.Mesh(boxGeo, detail); faceZ.scale.set(w * .5, ph, .025); faceZ.position.set(cx, y, cz + side * (d * .5 + .014)); faceZ.userData.shared = true; scene.add(faceZ); objs.push(faceZ);
-      const faceX = new THREE.Mesh(boxGeo, detail); faceX.scale.set(.025, ph, d * .5); faceX.position.set(cx + side * (w * .5 + .014), y, cz); faceX.userData.shared = true; scene.add(faceX); objs.push(faceX);
+      const faceZ = new THREE.Mesh(boxGeo, detail); faceZ.scale.set(w * .5 * MAP_SCALE, ph, .025); faceZ.position.set(cx * MAP_SCALE, y, cz * MAP_SCALE + side * (d * .5 * MAP_SCALE + .014)); faceZ.userData.shared = true; scene.add(faceZ); objs.push(faceZ);
+      const faceX = new THREE.Mesh(boxGeo, detail); faceX.scale.set(.025, ph, d * .5 * MAP_SCALE); faceX.position.set(cx * MAP_SCALE + side * (w * .5 * MAP_SCALE + .014), y, cz * MAP_SCALE); faceX.userData.shared = true; scene.add(faceX); objs.push(faceX);
     }
   }
 }
@@ -93,11 +116,11 @@ function routePads(half, accent, offset = 0) {
   for (let i = 0; i < 8; i++) {
     const a = offset + i * Math.PI / 4, x = Math.cos(a) * half * .7, z = Math.sin(a) * half * .7;
     if (boxes.some(b => x + 1.45 > b.x0 && x - 1.45 < b.x1 && z + 1.45 > b.z0 && z - 1.45 < b.z1)) continue;
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.45, .12, 12), mat(0x202b35));
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.3 * MAP_SCALE, 1.45 * MAP_SCALE, .12, 12), mat(0x202b35));
     base.position.set(x, .06, z); base.receiveShadow = true; base.castShadow = true; base.userData.shared = true; scene.add(base); objs.push(base);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.02, .055, 6, 20), mat(accent));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.02 * MAP_SCALE, .055, 6, 20), mat(accent));
     ring.rotation.x = Math.PI / 2; ring.position.set(x, .14, z); ring.userData.shared = true; scene.add(ring); objs.push(ring);
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(.18, .24, .045, 8), mat(accent));
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(.18 * MAP_SCALE, .24 * MAP_SCALE, .045, 8), mat(accent));
     core.position.set(x, .15, z); core.userData.shared = true; scene.add(core); objs.push(core);
   }
 }
@@ -106,29 +129,39 @@ const WEAPON_LIST = [3, 2, 5, 1, 0, 6, 7, 8, 9, 10, 11, 12, 0, 2, 3, 5, 4, 1, 6,
 
 export function loadMap(id) {
   clear();
+  applyGraphicsQuality(S.cfg.quality);
+  activeQuality = S.cfg.quality;
   const def = MAPS[id] || MAPS.blockout;
+  activeSurface = SURFACE_BY_MAP[def.id] || 'concrete';
   const cfg = def.build({ rnd: rng(def.seed), boxes, box, stairs, walls });
-  world.half = cfg.half; world.id = def.id; world.name = def.name;
+  for (const b of boxes) { b.x0 *= MAP_SCALE; b.x1 *= MAP_SCALE; b.z0 *= MAP_SCALE; b.z1 *= MAP_SCALE; }
+  const half = cfg.half * MAP_SCALE;
+  world.half = half; world.id = def.id; world.name = def.name;
+  fitShadowMap(half);
 
   scene.background.set(cfg.sky);
   scene.fog.color.set(cfg.fog[0]); scene.fog.near = cfg.fog[1]; scene.fog.far = cfg.fog[2];
 
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(cfg.half * 2, cfg.half * 2), new THREE.MeshLambertMaterial({ color: cfg.floor }));
+  const maps = getSurfaceMap(), floorTexture = maps.map.clone(), floorBump = maps.bumpMap.clone();
+  floorTexture.repeat.set(half / 6, half / 6); floorTexture.needsUpdate = true;
+  floorBump.repeat.set(half / 6, half / 6); floorBump.needsUpdate = true; textures.push(floorTexture, floorBump);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, half * 2), new THREE.MeshStandardMaterial({ color: cfg.floor, map: floorTexture, bumpMap: floorBump, bumpScale: GRAPHICS[activeQuality].bump * .55, roughness: .88 }));
   fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl); objs.push(fl);
-  const g = new THREE.GridHelper(cfg.half * 2, cfg.half, cfg.grid[0], cfg.grid[1]); g.position.y = .02; scene.add(g); objs.push(g);
-  routePads(cfg.half, cfg.grid[0], (def.seed % 8) * Math.PI / 64);
+  const g = new THREE.GridHelper(half * 2, cfg.half, cfg.grid[0], cfg.grid[1]); g.position.y = .02; scene.add(g); objs.push(g);
+  routePads(half, cfg.grid[0], (def.seed % 8) * Math.PI / 64);
 
-  for (const s of cfg.spawns) SPAWNS.push(freeSpot(s[0], s[1], cfg.half, 1.2));
-  for (const s of (cfg.chestSpots || ringFallback(cfg.half * .55, 6))) { const p=freeSpot(s.x,s.z,cfg.half,1.2); CHEST_SPOTS.push({x:p[0],z:p[1]}); }
+  for (const s of cfg.spawns) SPAWNS.push(freeSpot(s[0] * MAP_SCALE, s[1] * MAP_SCALE, half, 1.2 * MAP_SCALE));
+  for (const s of (cfg.chestSpots || ringFallback(cfg.half * .55, 6))) { const p=freeSpot(s.x * MAP_SCALE,s.z * MAP_SCALE,half,1.2 * MAP_SCALE); CHEST_SPOTS.push({x:p[0],z:p[1]}); }
 
-  const pr = rng(def.seed + 999), gap = cfg.pickGap || 9;
+  const pr = rng(def.seed + 999), gap = (cfg.pickGap || 9) * MAP_SCALE, wanted = Math.ceil(cfg.pickups * 1.35);
   let tries = 0;
-  while (PICKUP_SPOTS.length < cfg.pickups && tries++ < 800) {
+  while (PICKUP_SPOTS.length < wanted && tries++ < 1600) {
     let x, z;
-    if (cfg.pickAt) { const c = cfg.pickAt[(pr() * cfg.pickAt.length) | 0]; x = c[0]; z = c[1]; }
-    else { const f = freeSpot((pr() - .5) * (cfg.half * 2 - 12), (pr() - .5) * (cfg.half * 2 - 12), cfg.half, 1.4); x = f[0]; z = f[1]; }
+    if (cfg.pickAt) { const c = cfg.pickAt[(pr() * cfg.pickAt.length) | 0]; x = c[0] * MAP_SCALE; z = c[1] * MAP_SCALE; }
+    else { const f = freeSpot((pr() - .5) * (half * 2 - 12 * MAP_SCALE), (pr() - .5) * (half * 2 - 12 * MAP_SCALE), half, 1.4 * MAP_SCALE); x = f[0]; z = f[1]; }
     if (PICKUP_SPOTS.some(p => Math.hypot(p.x - x, p.z - z) < gap)) continue;
-    if (SPAWNS.some(s => Math.hypot(s[0] - x, s[1] - z) < 4)) continue;
+    if (SPAWNS.some(s => Math.hypot(s[0] - x, s[1] - z) < 4 * MAP_SCALE)) continue;
+    if (CHEST_SPOTS.some(c => Math.hypot(c.x - x, c.z - z) < 3.5 * MAP_SCALE)) continue;
     PICKUP_SPOTS.push({ x, z, w: WEAPON_LIST[PICKUP_SPOTS.length % WEAPON_LIST.length] });
   }
 }

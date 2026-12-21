@@ -1,9 +1,10 @@
 // Entity factory (local, bot, remote), name tags, team colours, respawn.
-import { THREE, scene, boxGeo } from './Engine.js?v=1.3';
-import { S } from './gamestate.js?v=1.3';
-import { W, CLS, BOT_COLORS, TEAM_COL } from './Weapons.js?v=1.3';
-import { pickSpawn } from './SpawnManager.js?v=1.3';
-import { mkCharacter, setHeldWeapon } from './CharacterModel.js?v=1.3';
+import { THREE, scene, boxGeo } from './Engine.js?v=1.4';
+import { S } from './gamestate.js?v=1.4';
+import { W, CLS, BOT_COLORS, TEAM_COL } from './Weapons.js?v=1.4';
+import { pickSpawn } from './SpawnManager.js?v=1.4';
+import { mkCharacter, setHeldWeapon } from './CharacterModel.js?v=1.4';
+import { releaseFinishTexture } from './SurfaceTextures.js?v=1.4';
 
 function drawTag(sp, text, color) {
   const c = sp.userData.canvas, x = c.getContext('2d');
@@ -29,7 +30,8 @@ export function disposeEnt(e) {
   if (!e) return;
   if (e.mesh) {
     scene.remove(e.mesh);
-    e.mesh.userData.body?.dispose();
+    const body = e.mesh.userData.body;
+    if (body) { releaseFinishTexture(body); body.dispose(); }
     const tag = e.mesh.userData.tag;
     tag?.material?.map?.dispose();
     tag?.material?.dispose();

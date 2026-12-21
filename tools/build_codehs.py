@@ -2,7 +2,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME_URL = "https://kingman1152.github.io/blockout-game/blockout/Blockout.html"
+GAME_URL = "https://kingman1152.github.io/blockout-game/blockout/Blockout.html?build=1.4"
 GAME_BASE = "https://kingman1152.github.io/blockout-game/blockout/"
 
 

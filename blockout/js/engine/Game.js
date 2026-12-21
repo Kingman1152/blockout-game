@@ -1,19 +1,19 @@
 // Match flow: start / end / pause / menu, plus one simulation step.
-import { canvas } from './Engine.js?v=1.3';
-import { S } from './gamestate.js?v=1.3';
-import { W, BOTW, TEAM_NAME } from './Weapons.js?v=1.3';
-import { GAME } from '../../config.js?v=1.3';
-import { $, wrap } from './utils.js?v=1.3';
-import { mkEnt, spawn, refreshLook, disposeEnt } from './Player.js?v=1.3';
-import { loadMap } from './Map.js?v=1.3';
-import { initPickups, updatePickups } from './Pickups.js?v=1.3';
-import { move } from './Collision.js?v=1.3';
-import { updPlayer } from './PlayerController.js?v=1.3';
-import { botAI } from './Bots.js?v=1.3';
-import { fire, startReload, buildVM } from './Combat.js?v=1.3';
-import { buildWbar, fillTable, toggleFS, toast } from './UI.js?v=1.3';
-import { placeJB } from './InputManager.js?v=1.3';
-import { net, netStart, netStop, sendState, probeRoom } from '../network/NetworkManager.js?v=1.3';
+import { canvas } from './Engine.js?v=1.4';
+import { S } from './gamestate.js?v=1.4';
+import { W, BOTW, TEAM_NAME } from './Weapons.js?v=1.4';
+import { GAME } from '../../config.js?v=1.4';
+import { $, wrap } from './utils.js?v=1.4';
+import { mkEnt, spawn, refreshLook, disposeEnt } from './Player.js?v=1.4';
+import { loadMap } from './Map.js?v=1.4';
+import { initPickups, updatePickups } from './Pickups.js?v=1.4';
+import { move } from './Collision.js?v=1.4';
+import { updPlayer } from './PlayerController.js?v=1.4';
+import { botAI } from './Bots.js?v=1.4';
+import { fire, startReload, buildVM } from './Combat.js?v=1.4';
+import { buildWbar, fillTable, toggleFS, toast } from './UI.js?v=1.4';
+import { placeJB } from './InputManager.js?v=1.4';
+import { net, netStart, netStop, sendState, probeRoom } from '../network/NetworkManager.js?v=1.4';
 
 // opts: { online, room, map, mode, bots } - a joined room's settings override the menu ones for this match only
 export function startMatch(opts = {}) {

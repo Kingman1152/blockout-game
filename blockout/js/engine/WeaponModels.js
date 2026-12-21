@@ -1,7 +1,8 @@
 // Detailed low-poly gun models built from boxes/cylinders. Origin = right-hand grip, barrel points down -Z.
 // Used for the first-person viewmodel (with hands), the third-person held weapon, and the floor pickups.
-import { THREE, boxGeo } from './Engine.js?v=1.3';
-import { W } from './Weapons.js?v=1.3';
+import { THREE, boxGeo } from './Engine.js?v=1.4';
+import { W } from './Weapons.js?v=1.4';
+import { useFinishTexture } from './SurfaceTextures.js?v=1.4';
 
 const cylGeo = new THREE.CylinderGeometry(.5, .5, 1, 14);   // unit cylinder along Y
 const coneGeo = new THREE.CylinderGeometry(0, .5, 1, 14);
@@ -14,7 +15,7 @@ function makeChamferedBox() {
 const detailBoxGeo = makeChamferedBox();
 const mats = {};
 const METAL = new Set([0x23262b, 0x3b4047, 0x585f6a, 0x667680]);
-const M = c => mats[c] || (mats[c] = new THREE.MeshStandardMaterial({ color: c, metalness: METAL.has(c) ? .62 : .14, roughness: METAL.has(c) ? .38 : .66 }));
+const M = c => mats[c] || (mats[c] = c === 0xe0b090 ? new THREE.MeshStandardMaterial({ color: c, metalness: .04, roughness: .84 }) : useFinishTexture(new THREE.MeshStandardMaterial({ color: c, metalness: METAL.has(c) ? .62 : .14, roughness: METAL.has(c) ? .38 : .66 })));
 const flashMat = new THREE.MeshBasicMaterial({ color: 0xffe08a, fog: false });
 const lensMat = new THREE.MeshBasicMaterial({ color: 0x66ccff, fog: false });
 const DARK = 0x23262b, MID = 0x3b4047, LIGHT = 0x585f6a, WOOD = 0x6b4a2b, SKIN = 0xe0b090, SLEEVE = 0x3c4a3a;

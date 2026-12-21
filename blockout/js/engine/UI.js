@@ -1,13 +1,14 @@
 // Menu wiring, HUD updates, scoreboard, toasts, fullscreen.
-import { S, saveCfg } from './gamestate.js?v=1.3';
-import { W, TEAM_COL, TEAM_NAME } from './Weapons.js?v=1.3';
-import { MAP_LIST } from './Maps.js?v=1.3';
-import { world } from './Map.js?v=1.3';
-import { $ } from './utils.js?v=1.3';
-import { audio, vol } from './AudioManager.js?v=1.3';
-import { switchW } from './Combat.js?v=1.3';
-import { startMatch, toMenu, setPause, createRoom, joinRoom, spectateRoom, cycleSpectator, spectateAfterDeath, respawnPlayer } from './Game.js?v=1.3';
-import { net, sendChat } from '../network/NetworkManager.js?v=1.3';
+import { S, saveCfg } from './gamestate.js?v=1.4';
+import { W, TEAM_COL, TEAM_NAME } from './Weapons.js?v=1.4';
+import { MAP_LIST } from './Maps.js?v=1.4';
+import { world } from './Map.js?v=1.4';
+import { $ } from './utils.js?v=1.4';
+import { audio, vol } from './AudioManager.js?v=1.4';
+import { switchW } from './Combat.js?v=1.4';
+import { startMatch, toMenu, setPause, createRoom, joinRoom, spectateRoom, cycleSpectator, spectateAfterDeath, respawnPlayer } from './Game.js?v=1.4';
+import { net, sendChat } from '../network/NetworkManager.js?v=1.4';
+import { loadMap } from './Map.js?v=1.4';
 
 export function toast(m, col = '#c33', ms = 4500) {
   const d = document.createElement('div'); d.textContent = m;
@@ -96,7 +97,8 @@ function bindSet(id, key, fmt, num = true) {
 export function initMenu() {
   bindSet('sBots', 'bots'); bindSet('sSens', 'sens', v => (+v).toFixed(2)); bindSet('sFov', 'fov', v => v + '°');
   bindSet('sVol', 'vol', v => v + '%'); bindSet('sDiff', 'diff'); const sm = $('#sMap'); for (const m of MAP_LIST) { const o = document.createElement('option'); o.value = m.id; o.textContent = m.name; sm.appendChild(o); }
-  bindSet('sMap', 'map', null, false); bindSet('sMode', 'mode', null, false);
+  bindSet('sMap', 'map', null, false); bindSet('sMode', 'mode', null, false); bindSet('sQuality', 'quality', null, false);
+  $('#sQuality').addEventListener('change', () => { S.cfg.quality = $('#sQuality').value; saveCfg(); loadMap(S.cfg.map); });
   bindSet('sName', 'name', null, false);
   const rc = $('#sRoom'); rc.value = (S.cfg.room || '').toUpperCase();
   rc.addEventListener('input', () => { rc.value = rc.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); S.cfg.room = rc.value; saveCfg(); });

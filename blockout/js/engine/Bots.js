@@ -1,9 +1,9 @@
 // Offline bot AI.
-import { S } from './gamestate.js?v=1.3';
-import { W } from './Weapons.js?v=1.3';
-import { wrap } from './utils.js?v=1.3';
-import { rayWorld } from './Collision.js?v=1.3';
-import { fire } from './Combat.js?v=1.3';
+import { S } from './gamestate.js?v=1.4';
+import { W } from './Weapons.js?v=1.4';
+import { wrap } from './utils.js?v=1.4';
+import { rayWorld } from './Collision.js?v=1.4';
+import { fire } from './Combat.js?v=1.4';
 
 const EYE = 1.6;
 

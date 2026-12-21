@@ -3,17 +3,17 @@
 // Events:  s = player state   f = shot visuals   h = hit (damage to a specific player)
 //          x = kill notice
 // The shooter detects hits; the victim's browser applies the damage.
-import { SUPABASE, GAME } from '../../config.js?v=1.3';
-import { S } from '../engine/gamestate.js?v=1.3';
-import { W } from '../engine/Weapons.js?v=1.3';
-import { r2 } from '../engine/utils.js?v=1.3';
-import { mkRemote, refreshLook, disposeEnt } from '../engine/Player.js?v=1.3';
-import { remoteTake, addRemoteDrop, remoteOpenChest, getRoomLoot, applyRoomLoot } from '../engine/Pickups.js?v=1.3';
-import { botTick, applyBotList } from './BotHost.js?v=1.3';
-import { tracer, boom, feed } from '../engine/FX.js?v=1.3';
-import { gunSnd } from '../engine/AudioManager.js?v=1.3';
-import { hurt } from '../engine/Combat.js?v=1.3';
-import { chatMessage, toast } from '../engine/UI.js?v=1.3';
+import { SUPABASE, GAME } from '../../config.js?v=1.4';
+import { S } from '../engine/gamestate.js?v=1.4';
+import { W } from '../engine/Weapons.js?v=1.4';
+import { r2 } from '../engine/utils.js?v=1.4';
+import { mkRemote, refreshLook, disposeEnt } from '../engine/Player.js?v=1.4';
+import { remoteTake, addRemoteDrop, remoteOpenChest, getRoomLoot, applyRoomLoot } from '../engine/Pickups.js?v=1.4';
+import { botTick, applyBotList } from './BotHost.js?v=1.4';
+import { tracer, boom, feed } from '../engine/FX.js?v=1.4';
+import { gunSnd } from '../engine/AudioManager.js?v=1.4';
+import { hurt } from '../engine/Combat.js?v=1.4';
+import { chatMessage, toast } from '../engine/UI.js?v=1.4';
 
 export const net = { on: false, ch: null, id: Math.random().toString(36).slice(2, 10), gen: 0, ready: false, t0: 0 };
 let supa = null, netT = 0, settingsTimer = null, lastChatAt = 0;

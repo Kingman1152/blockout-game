@@ -1,11 +1,12 @@
 // Articulated low-poly character rig. The decorative mesh stays inside the
 // existing 0.8 x 1.8 player hitbox and never changes collision dimensions.
-import { THREE } from './Engine.js?v=1.3';
-import { buildWeapon, FORE, GRIP } from './WeaponModels.js?v=1.3';
+import { THREE } from './Engine.js?v=1.4';
+import { buildWeapon, FORE, GRIP } from './WeaponModels.js?v=1.4';
+import { useFinishTexture } from './SurfaceTextures.js?v=1.4';
 
 const mats = {};
 const METAL = new Set([0x667680, 0x14191f, 0x1c252c]);
-const M = c => mats[c] || (mats[c] = new THREE.MeshStandardMaterial({ color: c, metalness: METAL.has(c) ? .5 : .12, roughness: METAL.has(c) ? .4 : .7 }));
+const M = c => mats[c] || (mats[c] = c === 0xd8a37e ? new THREE.MeshStandardMaterial({ color: c, metalness: .05, roughness: .82 }) : useFinishTexture(new THREE.MeshStandardMaterial({ color: c, metalness: METAL.has(c) ? .5 : .12, roughness: METAL.has(c) ? .4 : .7 })));
 mats[0x36c7e8] = new THREE.MeshStandardMaterial({ color: 0x36c7e8, emissive: 0x087e9d, emissiveIntensity: .8, metalness: .14, roughness: .28 });
 function makeChamferedBox() {
   const s = new THREE.Shape(), a = .46;
@@ -14,6 +15,7 @@ function makeChamferedBox() {
   g.translate(0, 0, -.46); return g;
 }
 const armorBoxGeo = makeChamferedBox(), jointGeo = new THREE.SphereGeometry(1, 12, 8);
+const helmetGeo = new THREE.SphereGeometry(.18, 14, 10);
 const bx = (parent,w,h,d,x,y,z,material) => { const m=new THREE.Mesh(armorBoxGeo,material);m.scale.set(w,h,d);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m; };
 const joint = (parent,r,material,x=0,y=0,z=0) => { const m=new THREE.Mesh(jointGeo,material);m.scale.setScalar(r);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m; };
 function plateGeometry(points,depth){
@@ -27,7 +29,7 @@ const plate=(parent,geo,material,x,y,z)=>{const m=new THREE.Mesh(geo,material);m
 const ellipsoid=(parent,material,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(jointGeo,material);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
 
 export function mkCharacter(col) {
-  const g=new THREE.Group(), body=new THREE.MeshStandardMaterial({color:col,metalness:.16,roughness:.58});
+  const g=new THREE.Group(), body=useFinishTexture(new THREE.MeshStandardMaterial({color:col,metalness:.16,roughness:.58}));
   const pants=M(0x293440),boot=M(0x14191f),belt=M(0x1c252c),vest=M(0x303b42),skin=M(0xd8a37e),visor=M(0x111923),metal=M(0x667680),glow=M(0x36c7e8),rubber=M(0x10171d),cloth=M(0x46535b);
 
   // Hip pivots with separate knees, shins and boots for a readable stride.
@@ -84,7 +86,7 @@ export function mkCharacter(col) {
 
   const head=new THREE.Group();head.position.set(0,.67,0);torso.add(head);
   joint(head,.16,skin,0,0,0);
-  const helmet=new THREE.Mesh(new THREE.SphereGeometry(.18,14,10),body);helmet.scale.set(1,.65,1);helmet.position.y=.10;helmet.castShadow=true;helmet.receiveShadow=true;head.add(helmet);
+  const helmet=new THREE.Mesh(helmetGeo,body);helmet.scale.set(1,.65,1);helmet.position.y=.10;helmet.castShadow=true;helmet.receiveShadow=true;head.add(helmet);
   bx(head,.19,.035,.20,0,.205,0,metal); // helmet rail
   bx(head,.08,.025,.12,0,.231,0,body);
   bx(head,.25,.055,.035,0,.015,-.158,visor); // forward visor

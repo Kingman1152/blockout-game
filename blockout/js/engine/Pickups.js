@@ -1,14 +1,14 @@
 // Shared weapon pickups, chests and small health/shield loot drops.
-import { THREE, scene, boxGeo } from './Engine.js?v=1.3';
-import { S } from './gamestate.js?v=1.3';
-import { W } from './Weapons.js?v=1.3';
-import { GAME } from '../../config.js?v=1.3';
-import { PICKUP_SPOTS, CHEST_SPOTS, boxes, world } from './Map.js?v=1.3';
-import { feed } from './FX.js?v=1.3';
-import { tone } from './AudioManager.js?v=1.3';
-import { buildWeapon } from './WeaponModels.js?v=1.3';
-import { buildVM } from './Combat.js?v=1.3';
-import { send } from '../network/NetworkManager.js?v=1.3';
+import { THREE, scene, boxGeo } from './Engine.js?v=1.4';
+import { S } from './gamestate.js?v=1.4';
+import { W } from './Weapons.js?v=1.4';
+import { GAME } from '../../config.js?v=1.4';
+import { PICKUP_SPOTS, CHEST_SPOTS, boxes, world } from './Map.js?v=1.4';
+import { feed } from './FX.js?v=1.4';
+import { tone } from './AudioManager.js?v=1.4';
+import { buildWeapon } from './WeaponModels.js?v=1.4';
+import { buildVM } from './Combat.js?v=1.4';
+import { send } from '../network/NetworkManager.js?v=1.4';
 
 export const pk = [], chests = [];
 const beamGeo = new THREE.CylinderGeometry(.35, .35, 3, 10, 1, true);

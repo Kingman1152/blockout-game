@@ -23,5 +23,5 @@ export const STORAGE_KEY = "blockout_cfg";
 
 export const DEFAULT_SETTINGS = {
   sens: 1, fov: 90, bots: 6, diff: 1, vol: 60, cls: "triggerman",
-  online: true, name: "", room: "", map: "blockout", mode: "ffa"
+  online: true, name: "", room: "", map: "blockout", mode: "ffa", quality: "high"
 };

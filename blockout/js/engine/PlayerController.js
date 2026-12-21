@@ -1,6 +1,6 @@
 // Turns keyboard / touch input into player velocity.
-import { S } from './gamestate.js?v=1.3';
-import { CLS } from './Weapons.js?v=1.3';
+import { S } from './gamestate.js?v=1.4';
+import { CLS } from './Weapons.js?v=1.4';
 
 export function updPlayer(dt) {
   const p = S.P; if (!p.alive) return;

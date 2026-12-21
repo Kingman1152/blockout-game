@@ -26,12 +26,12 @@ The Pages site starts at [`index.html`](index.html), which opens [`blockout/Bloc
 
 ## Game features
 
-- 15 selectable arenas with distinct layouts and map details
+- 15 arenas expanded by 30%, with distinct layouts and map details
 - Free-for-all and team deathmatch, with offline bots and online rooms
 - Live room chat and spectator mode, with an option to join the match
 - 13 weapon types, five carry slots, drops, chests, shield and health boosters
-- Detailed weapon pickups and upgraded player armor models
-- Startup splash shows version 1.3 and the player name
+- Four saved texture presets (High by default), generated map textures, detailed weapon pickups and upgraded player armor
+- Startup splash shows version 1.4 and the player name
 - 100 shield and 100 health; shield absorbs damage first
 - Relaxed, Easy, Standard, Hard and Expert bot difficulty
 

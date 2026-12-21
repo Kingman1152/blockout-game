@@ -1,13 +1,13 @@
 // Keyboard, mouse, pointer-lock and touch controls.
-import { canvas } from './Engine.js?v=1.3';
-import { S } from './gamestate.js?v=1.3';
-import { W } from './Weapons.js?v=1.3';
-import { $ } from './utils.js?v=1.3';
-import { audio } from './AudioManager.js?v=1.3';
-import { startReload, switchW, cycleW } from './Combat.js?v=1.3';
-import { setPause, respawnPlayer, cycleSpectator } from './Game.js?v=1.3';
-import { toggleFS } from './UI.js?v=1.3';
-import { dropWeapon, interactChest } from './Pickups.js?v=1.3';
+import { canvas, applyGraphicsQuality } from './Engine.js?v=1.4';
+import { S } from './gamestate.js?v=1.4';
+import { W } from './Weapons.js?v=1.4';
+import { $ } from './utils.js?v=1.4';
+import { audio } from './AudioManager.js?v=1.4';
+import { startReload, switchW, cycleW } from './Combat.js?v=1.4';
+import { setPause, respawnPlayer, cycleSpectator } from './Game.js?v=1.4';
+import { toggleFS } from './UI.js?v=1.4';
+import { dropWeapon, interactChest } from './Pickups.js?v=1.4';
 
 const GAMEKEYS = /^(Space|ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Tab)$/;
 
@@ -25,7 +25,7 @@ export function initInput() {
 
   // a touch on a "desktop" device switches to touch UI
   addEventListener('touchstart', () => {
-    if (S.touch) return; S.touch = true; document.body.classList.add('touch');
+    if (S.touch) return; S.touch = true; applyGraphicsQuality(S.cfg.quality); document.body.classList.add('touch');
     if (S.online) { $('#chat').classList.remove('chat-open'); $('#chat').classList.add('chat-compact'); $('#chatToggle').textContent = 'CHAT'; $('#chatToggle').setAttribute('aria-expanded', 'false'); $('#chatToggle').setAttribute('aria-label', 'Open chat'); $('#chatInput').blur(); }
     if (S.state === 'play') { $('#touch').classList.remove('hide'); placeJB(); }
   }, { capture: true, passive: true });

@@ -1,6 +1,6 @@
 // Picks the spawn point farthest from every living entity.
-import { SPAWNS } from './Map.js?v=1.3';
-import { S } from './gamestate.js?v=1.3';
+import { SPAWNS } from './Map.js?v=1.4';
+import { S } from './gamestate.js?v=1.4';
 
 export function pickSpawn(e) {
   let best = SPAWNS[0], bs = -1;

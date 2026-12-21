@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=blockout/Blockout.html">
+  <meta http-equiv="refresh" content="0; url=blockout/Blockout.html?build=1.4">
   <title>BLOCKOUT</title>
 </head>
 <body>
-  <p>Opening BLOCKOUT… <a href="blockout/Blockout.html">Click here if the game does not open.</a></p>
-  <script>location.replace('blockout/Blockout.html' + location.search + location.hash);</script>
+  <p>Opening BLOCKOUT… <a href="blockout/Blockout.html?build=1.4">Click here if the game does not open.</a></p>
+  <script>const q = new URLSearchParams(location.search); q.set('build', '1.4'); location.replace('blockout/Blockout.html?' + q.toString() + location.hash);</script>
 </body>
 </html>
