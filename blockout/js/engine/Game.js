@@ -35,7 +35,7 @@ export function startMatch(opts = {}) {
   }
   for (const e of S.ents) spawn(e);
   P.yaw = Math.atan2(P.x, P.z); buildVM(); buildWbar();
-  S.matchT = S.online ? 1e9 : GAME.MATCH_TIME; S.state = 'play'; S.paused = false; S.fireHeld = false; S.ads = false; S.respT = 0; S.spectateId = null; S.spectateTarget = null;
+  S.matchT = S.online ? 1e9 : GAME.MATCH_TIME; S.state = 'play'; S.paused = false; S.fireHeld = false; S.ads = false; S.respT = 0; S.respawnQueued = false; S.spectateId = null; S.spectateTarget = null;
   for (const k in S.keys) S.keys[k] = false; $('#feed').innerHTML = '';
   for (const id of ['menu', 'end', 'pause', 'sb']) $('#' + id).classList.add('hide');
   $('#resp').classList.add('hide'); $('#hud').classList.remove('hide');
@@ -65,8 +65,10 @@ export function setPause(v) {
 
 export function respawnPlayer() {
   const p = S.P;
-  if (!p || p.alive || S.state !== 'play' || S.respT > 0) return;
+  if (!p || p.alive || S.state !== 'play') return;
+  if (S.respT > 0) { S.respawnQueued = true; $('#respawnNow').textContent = 'RESPAWN QUEUED'; return; }
   spawn(p); S.spectateId = null; S.spectateTarget = null;
+  S.respawnQueued = false;
   $('#resp').classList.add('hide'); buildVM();
   if (net.on) sendState();
 }
@@ -115,7 +117,9 @@ export function sim(dt) {
     S.respT = Math.max(0, S.respT - dt);
     const left = Math.ceil(S.respT), b = $('#respawnNow');
     $('#rc').textContent = left ? `RESPAWN IN ${left}` : 'READY';
-    b.disabled = S.respT > 0; b.textContent = S.respT > 0 ? `RESPAWN IN ${left}` : 'RESPAWN';
+    b.disabled = false;
+    if (S.respawnQueued && S.respT <= 0) respawnPlayer();
+    else if (!S.respawnQueued) b.textContent = S.respT > 0 ? `RESPAWN NOW · ${left}` : 'RESPAWN';
   }
 }
 

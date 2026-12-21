@@ -100,6 +100,10 @@ export function initMenu() {
   $('#tomenu').addEventListener('click', toMenu);
   $('#resume').addEventListener('click', () => setPause(false));
   $('#leave').addEventListener('click', toMenu);
-  $('#respawnNow').addEventListener('click', respawnPlayer);
+  const respawn = $('#respawnNow');
+  respawn.addEventListener('click', respawnPlayer);
+  respawn.addEventListener('pointerdown', e => { e.preventDefault(); respawnPlayer(); });
+  respawn.addEventListener('pointerup', e => { e.preventDefault(); respawnPlayer(); });
+  respawn.addEventListener('touchend', e => { e.preventDefault(); respawnPlayer(); }, { passive: false });
   $('#fsb').addEventListener('click', () => toggleFS()); $('#fs2').addEventListener('click', () => toggleFS());
 }

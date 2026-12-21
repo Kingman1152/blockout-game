@@ -34,7 +34,7 @@ export function initInput() {
     if (S.state !== 'play') return;
     if (GAMEKEYS.test(e.code)) e.preventDefault();
     if (e.code === 'Tab') { S.sbOn = true; return; }
-    if (!S.P?.alive) { if ((e.code === 'Enter' || e.code === 'Space') && S.respT <= 0) respawnPlayer(); return; }
+    if (!S.P?.alive) { if (e.code === 'Enter' || e.code === 'Space') respawnPlayer(); return; }
     if (e.code === 'Escape') { if (document.pointerLockElement !== cv) setPause(!S.paused); return; }
     if (S.paused) return;
     if (!e.repeat) {
