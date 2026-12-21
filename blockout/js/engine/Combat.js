@@ -1,5 +1,5 @@
 // Shooting, damage, reload, weapon switching, viewmodel.
-import { THREE, vm, boxGeo } from './Engine.js';
+import { THREE, vm, boxGeo, cam } from './Engine.js';
 import { S } from './gamestate.js';
 import { W } from './Weapons.js';
 import { $, dirOf, r2 } from './utils.js';
@@ -49,10 +49,21 @@ export function fire(e, spreadMul = 1, dmgMul = 1) {
   if (!e.bot) { const a = e.ammo[e.wi]; if (a.m <= 0) { startReload(e); return false; } a.m--; }
   e.cool = w.r / 1000;
   const ox = e.x, oy = e.y + 1.6, oz = e.z;
+  let aimYaw = e.yaw, aimPitch = e.pitch;
+  if (e === P) {
+    if (S.cameraMode === 'third' && !S.ads) {
+      // Third-person shots converge on the point at the screen-center camera ray.
+      const view = cam.getWorldDirection(new THREE.Vector3());
+      const range = rayWorld(cam.position.x, cam.position.y, cam.position.z, view.x, view.y, view.z, w.rng);
+      const tx = cam.position.x + view.x * range, ty = cam.position.y + view.y * range, tz = cam.position.z + view.z * range;
+      const dx = tx - ox, dy = ty - oy, dz = tz - oz, flat = Math.hypot(dx, dz);
+      aimYaw = Math.atan2(-dx, -dz); aimPitch = Math.atan2(dy, flat);
+    } else aimPitch += P.pitchKick || 0;
+  }
   gunSnd(w, e !== P);
   const segs = []; pend = (e === P || e.nb) ? {} : null; // shots by me or by bots I host are shared online
   for (let p = 0; p < w.pel; p++) {
-    const sp = w.sp * spreadMul, yy = e.yaw + (Math.random() - .5) * 2 * sp, pp = e.pitch + (Math.random() - .5) * 2 * sp;
+    const sp = w.sp * spreadMul, yy = aimYaw + (Math.random() - .5) * 2 * sp, pp = aimPitch + (Math.random() - .5) * 2 * sp;
     const [dx, dy, dz] = dirOf(yy, pp);
     const tw = rayWorld(ox, oy, oz, dx, dy, dz, w.rng); let best = tw, vic = null, head = false;
     for (const o of S.ents) {
@@ -61,7 +72,7 @@ export function fire(e, spreadMul = 1, dmgMul = 1) {
       if (t < best) { best = t; vic = o; head = (oy + dy * t) - o.y > 1.45; }
     }
     const hx = ox + dx * best, hy = oy + dy * best, hz = oz + dz * best;
-    if (e === P) { const f = dirOf(e.yaw, e.pitch); tracer(ox + f[0] * .8 + Math.cos(e.yaw) * .25, oy - .2, oz + f[2] * .8 - Math.sin(e.yaw) * .25, hx, hy, hz); }
+    if (e === P) { const f = dirOf(aimYaw, aimPitch); tracer(ox + f[0] * .8 + Math.cos(aimYaw) * .25, oy - .2, oz + f[2] * .8 - Math.sin(aimYaw) * .25, hx, hy, hz); }
     else tracer(ox, oy - .2, oz, hx, hy, hz);
     if (pend) segs.push([r2(ox), r2(oy - .2), r2(oz), r2(hx), r2(hy), r2(hz)]);
     if (w.rocket) {

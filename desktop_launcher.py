@@ -1,13 +1,17 @@
 """Launch BLOCKOUT in its own native Windows WebView window."""
 import ctypes
+from pathlib import Path
 
 import webview
 
 
-GAME_URL = "https://kingman1152.github.io/blockout-game/blockout/Blockout.html?build=1.2"
+ROOT = Path(__file__).resolve().parent
+GAME_URL = "https://kingman1152.github.io/blockout-game/blockout/Blockout.html?build=1.3"
+APP_ID = "Kingman1152.Blockout.Game"
 
 
 def main():
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
     webview.create_window(
         "BLOCKOUT",
         GAME_URL,
@@ -16,7 +20,7 @@ def main():
         min_size=(850, 560),
         background_color="#10141b",
     )
-    webview.start(gui="edgechromium", debug=False)
+    webview.start(gui="edgechromium", debug=False, icon=str(ROOT / "blockout" / "BLOCKOUT.ico"))
 
 
 if __name__ == "__main__":

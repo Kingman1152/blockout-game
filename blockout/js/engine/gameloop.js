@@ -38,7 +38,7 @@ function frame() {
   if (P && S.state === 'play') {
     const w = W[P.wi], fov = S.cfg.fov;
     const followed = !P.alive && (S.spectateTarget || (S.spectateId && (S.remotes[S.spectateId] || S.nbots[S.spectateId] || S.ents.find(e => e.id === S.spectateId))));
-    const third = !!followed || (P.alive && S.cameraMode === 'third');
+    const third = !!followed || (P.alive && S.cameraMode === 'third' && !S.ads);
     const tgt = !third && S.ads && P.alive ? fov / w.zoom : fov;
     cam.fov += (tgt - cam.fov) * Math.min(1, 14 * dt); cam.updateProjectionMatrix();
     if (followed) chaseCamera(followed, dt);
@@ -50,6 +50,12 @@ function frame() {
     }
     const scoped = !third && !!(w.scope && S.ads && P.alive);
     $('#scope').style.display = scoped ? 'block' : 'none'; $('#cross').style.display = scoped || !P.alive ? 'none' : 'block';
+    const spreadMove = Math.hypot(P.vx, P.vz) > 3 ? (P.sprinting ? 2 : 1.6) : 1;
+    const spreadMul = (S.ads ? .35 : 1) * spreadMove * (P.grounded ? 1 : 2);
+    const spreadPixels = Math.tan(w.sp * spreadMul * Math.SQRT2) * innerHeight / (2 * Math.tan(cam.fov * Math.PI / 360));
+    const reticleSize = Math.max(18, Math.min(110, 18 + spreadPixels * 2));
+    const cross = $('#cross'); cross.style.width = reticleSize + 'px'; cross.style.height = reticleSize + 'px';
+    cross.style.margin = -reticleSize / 2 + 'px';
     $('#viewMode').textContent = followed ? 'SPECTATING · THIRD PERSON' : (third ? 'THIRD PERSON · V' : 'FIRST PERSON · V');
     vm.visible = P.alive && !third && !scoped;
     const bob = P.grounded ? Math.sin(performance.now() / 110) * Math.hypot(P.vx, P.vz) * .0012 : 0;
