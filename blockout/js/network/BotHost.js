@@ -3,13 +3,12 @@
 // bots (event 'b'). Everyone else shows them as remote players. Bots needed = botFill - (humans - 1),
 // so an empty lobby is full of bots and each human who joins removes one (highest number first).
 // If the host leaves, the next-lowest id takes over and the bots carry on.
-import { S } from '../engine/gamestate.js';
-import { scene } from '../engine/Engine.js';
-import { BOTW } from '../engine/Weapons.js';
-import { mkEnt, spawn, refreshLook } from '../engine/Player.js';
-import { r2 } from '../engine/utils.js';
-import { GAME } from '../../config.js';
-import { net, send } from './NetworkManager.js';
+import { S } from '../engine/gamestate.js?v=1.3';
+import { BOTW } from '../engine/Weapons.js?v=1.3';
+import { mkEnt, spawn, refreshLook, disposeEnt } from '../engine/Player.js?v=1.3';
+import { r2 } from '../engine/utils.js?v=1.3';
+import { GAME } from '../../config.js?v=1.3';
+import { net, send } from './NetworkManager.js?v=1.3';
 
 const MAXB = 11;
 let sendT = 0, manageT = 0;
@@ -23,7 +22,7 @@ export function isHost() {
 const ready = () => net.ready || (!net.on && performance.now() - net.t0 > 5000);
 
 function removeEnt(e) {
-  if (e.mesh) scene.remove(e.mesh);
+  disposeEnt(e);
   const i = S.ents.indexOf(e); if (i >= 0) S.ents.splice(i, 1);
   delete S.nbots[e.id];
 }

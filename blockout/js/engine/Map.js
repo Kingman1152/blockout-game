@@ -1,6 +1,6 @@
 // Builds / tears down the current arena from a map definition (Maps.js).
-import { THREE, scene, boxGeo } from './Engine.js';
-import { MAPS } from './Maps.js';
+import { THREE, scene, boxGeo } from './Engine.js?v=1.3';
+import { MAPS } from './Maps.js?v=1.3';
 
 export const boxes = [], SPAWNS = [], PICKUP_SPOTS = [], CHEST_SPOTS = [];
 export const world = { half: 50, id: 'blockout', name: 'Blockout' };
@@ -29,7 +29,10 @@ function clear() {
   for (const o of objs) {
     scene.remove(o);
     if (o.geometry && !sharedGeometries.has(o.geometry)) o.geometry.dispose();
-    if (o.material && !o.userData.shared) o.material.dispose();
+    if (o.material && !o.userData.shared) {
+      const materials = Array.isArray(o.material) ? o.material : [o.material];
+      for (const material of materials) material.dispose();
+    }
   }
   objs = []; for (const k in mats) mats[k].dispose(); mats = {};
   boxes.length = 0; SPAWNS.length = 0; PICKUP_SPOTS.length = 0; CHEST_SPOTS.length = 0;

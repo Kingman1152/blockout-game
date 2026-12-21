@@ -3,18 +3,17 @@
 // Events:  s = player state   f = shot visuals   h = hit (damage to a specific player)
 //          x = kill notice
 // The shooter detects hits; the victim's browser applies the damage.
-import { SUPABASE, GAME } from '../../config.js';
-import { S } from '../engine/gamestate.js';
-import { W } from '../engine/Weapons.js';
-import { r2 } from '../engine/utils.js';
-import { scene } from '../engine/Engine.js';
-import { mkRemote, refreshLook } from '../engine/Player.js';
-import { remoteTake, addRemoteDrop, remoteOpenChest, getRoomLoot, applyRoomLoot } from '../engine/Pickups.js';
-import { botTick, applyBotList } from './BotHost.js';
-import { tracer, boom, feed } from '../engine/FX.js';
-import { gunSnd } from '../engine/AudioManager.js';
-import { hurt } from '../engine/Combat.js';
-import { chatMessage, toast } from '../engine/UI.js';
+import { SUPABASE, GAME } from '../../config.js?v=1.3';
+import { S } from '../engine/gamestate.js?v=1.3';
+import { W } from '../engine/Weapons.js?v=1.3';
+import { r2 } from '../engine/utils.js?v=1.3';
+import { mkRemote, refreshLook, disposeEnt } from '../engine/Player.js?v=1.3';
+import { remoteTake, addRemoteDrop, remoteOpenChest, getRoomLoot, applyRoomLoot } from '../engine/Pickups.js?v=1.3';
+import { botTick, applyBotList } from './BotHost.js?v=1.3';
+import { tracer, boom, feed } from '../engine/FX.js?v=1.3';
+import { gunSnd } from '../engine/AudioManager.js?v=1.3';
+import { hurt } from '../engine/Combat.js?v=1.3';
+import { chatMessage, toast } from '../engine/UI.js?v=1.3';
 
 export const net = { on: false, ch: null, id: Math.random().toString(36).slice(2, 10), gen: 0, ready: false, t0: 0 };
 let supa = null, netT = 0, settingsTimer = null, lastChatAt = 0;
@@ -62,7 +61,7 @@ function onState(m) {
 }
 
 function dropRemote(e) {
-  if (e.mesh) scene.remove(e.mesh);
+  disposeEnt(e);
   const i = S.ents.indexOf(e); if (i >= 0) S.ents.splice(i, 1);
   delete S.remotes[e.id]; feed(e.name + ' left');
 }
@@ -158,7 +157,7 @@ export async function netStart() {
     });
     ch.on('broadcast', { event: 'x' }, ({ payload: m }) => {
       if (S.state !== 'play' || !m) return;
-      feed(`${m.kn} [${m.w}${m.h ? ' ★' : ''}] ${m.vn}`);
+      feed(`${m.kn} [${m.w}${m.h ? ' â˜…' : ''}] ${m.vn}`);
       if (m.k === net.id && S.P) S.P.kills++;
       const kb = S.nbots[m.k]; if (kb && !kb.remote) kb.kills++; // a bot I host got a kill
     });

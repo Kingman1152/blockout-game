@@ -4,7 +4,7 @@ BLOCKOUT is a browser-based first-person arena game with offline bots and online
 
 ## Run the game
 
-Double-click the **BLOCKOUT** desktop shortcut if you have set up the desktop launcher. It checks the private GitHub repo for updates and asks before installing them. To run from source, create the launcher environment and install its one dependency:
+Double-click the **BLOCKOUT** desktop shortcut if you have set up the desktop launcher. It opens the current GitHub Pages release in its own desktop window. To run from source, create the launcher environment and install its one dependency:
 
 ```powershell
 python -m venv .desktop-env
@@ -31,7 +31,7 @@ The Pages site starts at [`index.html`](index.html), which opens [`blockout/Bloc
 - Live room chat and spectator mode, with an option to join the match
 - 13 weapon types, five carry slots, drops, chests, shield and health boosters
 - Detailed weapon pickups and upgraded player armor models
-- Startup splash shows version 1.2 and the player name
+- Startup splash shows version 1.3 and the player name
 - 100 shield and 100 health; shield absorbs damage first
 - Relaxed, Easy, Standard, Hard and Expert bot difficulty
 

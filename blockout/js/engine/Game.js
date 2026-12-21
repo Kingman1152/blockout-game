@@ -1,25 +1,26 @@
 // Match flow: start / end / pause / menu, plus one simulation step.
-import { scene, canvas } from './Engine.js';
-import { S } from './gamestate.js';
-import { W, BOTW, TEAM_NAME } from './Weapons.js';
-import { GAME } from '../../config.js';
-import { $, wrap } from './utils.js';
-import { mkEnt, spawn, refreshLook } from './Player.js';
-import { loadMap } from './Map.js';
-import { initPickups, updatePickups } from './Pickups.js';
-import { move } from './Collision.js';
-import { updPlayer } from './PlayerController.js';
-import { botAI } from './Bots.js';
-import { fire, startReload, buildVM } from './Combat.js';
-import { buildWbar, fillTable, toggleFS, toast } from './UI.js';
-import { placeJB } from './InputManager.js';
-import { net, netStart, netStop, sendState, probeRoom } from '../network/NetworkManager.js';
+import { canvas } from './Engine.js?v=1.3';
+import { S } from './gamestate.js?v=1.3';
+import { W, BOTW, TEAM_NAME } from './Weapons.js?v=1.3';
+import { GAME } from '../../config.js?v=1.3';
+import { $, wrap } from './utils.js?v=1.3';
+import { mkEnt, spawn, refreshLook, disposeEnt } from './Player.js?v=1.3';
+import { loadMap } from './Map.js?v=1.3';
+import { initPickups, updatePickups } from './Pickups.js?v=1.3';
+import { move } from './Collision.js?v=1.3';
+import { updPlayer } from './PlayerController.js?v=1.3';
+import { botAI } from './Bots.js?v=1.3';
+import { fire, startReload, buildVM } from './Combat.js?v=1.3';
+import { buildWbar, fillTable, toggleFS, toast } from './UI.js?v=1.3';
+import { placeJB } from './InputManager.js?v=1.3';
+import { net, netStart, netStop, sendState, probeRoom } from '../network/NetworkManager.js?v=1.3';
 
 // opts: { online, room, map, mode, bots } - a joined room's settings override the menu ones for this match only
 export function startMatch(opts = {}) {
   netStop();
-  if (S.P?.mesh && !S.ents.includes(S.P)) scene.remove(S.P.mesh);
-  for (const e of S.ents) if (e.mesh) scene.remove(e.mesh);
+  const oldEntities = new Set(S.ents);
+  if (S.P) oldEntities.add(S.P);
+  for (const e of oldEntities) disposeEnt(e);
   S.ents.length = 0; S.remotes = {};
   const cfg = S.cfg; S.online = !!opts.online; S.spectator = !!opts.spectator; S.chatTyping = false; S.room = opts.room || '';
   if (opts.diff != null) cfg.diff = +opts.diff;

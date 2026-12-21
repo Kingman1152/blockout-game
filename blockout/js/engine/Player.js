@@ -1,9 +1,9 @@
 // Entity factory (local, bot, remote), name tags, team colours, respawn.
-import { THREE, scene, boxGeo } from './Engine.js';
-import { S } from './gamestate.js';
-import { W, CLS, BOT_COLORS, TEAM_COL } from './Weapons.js';
-import { pickSpawn } from './SpawnManager.js';
-import { mkCharacter, setHeldWeapon } from './CharacterModel.js';
+import { THREE, scene, boxGeo } from './Engine.js?v=1.3';
+import { S } from './gamestate.js?v=1.3';
+import { W, CLS, BOT_COLORS, TEAM_COL } from './Weapons.js?v=1.3';
+import { pickSpawn } from './SpawnManager.js?v=1.3';
+import { mkCharacter, setHeldWeapon } from './CharacterModel.js?v=1.3';
 
 function drawTag(sp, text, color) {
   const c = sp.userData.canvas, x = c.getContext('2d');
@@ -21,6 +21,21 @@ export function mkMesh(col) {
   const g = mkCharacter(col); setHeldWeapon(g, 0);
   const tag = makeTag(); g.add(tag); g.userData.tag = tag;
   scene.add(g); return g;
+}
+
+// Entities own their team material and name-tag texture. Character geometry and
+// the remaining palette are shared across matches and stay alive.
+export function disposeEnt(e) {
+  if (!e) return;
+  if (e.mesh) {
+    scene.remove(e.mesh);
+    e.mesh.userData.body?.dispose();
+    const tag = e.mesh.userData.tag;
+    tag?.material?.map?.dispose();
+    tag?.material?.dispose();
+    e.mesh = null;
+  }
+  e.tag = null;
 }
 
 // Re-applies team colour + name tag (call after a name or team changes).

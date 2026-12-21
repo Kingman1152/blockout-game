@@ -1,14 +1,14 @@
 // requestAnimationFrame loop: sim -> camera/viewmodel -> render.
-import { THREE, renderer, scene, cam, vm } from './Engine.js';
-import { S } from './gamestate.js';
-import { W } from './Weapons.js';
-import { $ } from './utils.js';
-import { updFx } from './FX.js';
-import { sim } from './Game.js';
-import { updateHUD } from './UI.js';
-import { setHeldWeapon } from './CharacterModel.js';
-import { net, netTick } from '../network/NetworkManager.js';
-import { rayWorld } from './Collision.js';
+import { THREE, renderer, scene, cam, vm } from './Engine.js?v=1.3';
+import { S } from './gamestate.js?v=1.3';
+import { W } from './Weapons.js?v=1.3';
+import { $ } from './utils.js?v=1.3';
+import { updFx } from './FX.js?v=1.3';
+import { sim } from './Game.js?v=1.3';
+import { updateHUD } from './UI.js?v=1.3';
+import { setHeldWeapon } from './CharacterModel.js?v=1.3';
+import { net, netTick } from '../network/NetworkManager.js?v=1.3';
+import { rayWorld } from './Collision.js?v=1.3';
 
 const clock = new THREE.Clock();
 

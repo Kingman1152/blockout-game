@@ -1,13 +1,13 @@
 // Keyboard, mouse, pointer-lock and touch controls.
-import { canvas } from './Engine.js';
-import { S } from './gamestate.js';
-import { W } from './Weapons.js';
-import { $ } from './utils.js';
-import { audio } from './AudioManager.js';
-import { startReload, switchW, cycleW } from './Combat.js';
-import { setPause, respawnPlayer, cycleSpectator } from './Game.js';
-import { toggleFS } from './UI.js';
-import { dropWeapon, interactChest } from './Pickups.js';
+import { canvas } from './Engine.js?v=1.3';
+import { S } from './gamestate.js?v=1.3';
+import { W } from './Weapons.js?v=1.3';
+import { $ } from './utils.js?v=1.3';
+import { audio } from './AudioManager.js?v=1.3';
+import { startReload, switchW, cycleW } from './Combat.js?v=1.3';
+import { setPause, respawnPlayer, cycleSpectator } from './Game.js?v=1.3';
+import { toggleFS } from './UI.js?v=1.3';
+import { dropWeapon, interactChest } from './Pickups.js?v=1.3';
 
 const GAMEKEYS = /^(Space|ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Tab)$/;
 

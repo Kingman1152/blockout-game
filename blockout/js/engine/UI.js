@@ -1,13 +1,13 @@
 // Menu wiring, HUD updates, scoreboard, toasts, fullscreen.
-import { S, saveCfg } from './gamestate.js';
-import { W, TEAM_COL, TEAM_NAME } from './Weapons.js';
-import { MAP_LIST } from './Maps.js';
-import { world } from './Map.js';
-import { $ } from './utils.js';
-import { audio, vol } from './AudioManager.js';
-import { switchW } from './Combat.js';
-import { startMatch, toMenu, setPause, createRoom, joinRoom, spectateRoom, cycleSpectator, spectateAfterDeath, respawnPlayer } from './Game.js';
-import { net, sendChat } from '../network/NetworkManager.js';
+import { S, saveCfg } from './gamestate.js?v=1.3';
+import { W, TEAM_COL, TEAM_NAME } from './Weapons.js?v=1.3';
+import { MAP_LIST } from './Maps.js?v=1.3';
+import { world } from './Map.js?v=1.3';
+import { $ } from './utils.js?v=1.3';
+import { audio, vol } from './AudioManager.js?v=1.3';
+import { switchW } from './Combat.js?v=1.3';
+import { startMatch, toMenu, setPause, createRoom, joinRoom, spectateRoom, cycleSpectator, spectateAfterDeath, respawnPlayer } from './Game.js?v=1.3';
+import { net, sendChat } from '../network/NetworkManager.js?v=1.3';
 
 export function toast(m, col = '#c33', ms = 4500) {
   const d = document.createElement('div'); d.textContent = m;

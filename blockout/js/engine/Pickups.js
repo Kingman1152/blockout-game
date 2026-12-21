@@ -1,24 +1,34 @@
 // Shared weapon pickups, chests and small health/shield loot drops.
-import { THREE, scene, boxGeo } from './Engine.js';
-import { S } from './gamestate.js';
-import { W } from './Weapons.js';
-import { GAME } from '../../config.js';
-import { PICKUP_SPOTS, CHEST_SPOTS, boxes, world } from './Map.js';
-import { feed } from './FX.js';
-import { tone } from './AudioManager.js';
-import { buildWeapon } from './WeaponModels.js';
-import { buildVM } from './Combat.js';
-import { send } from '../network/NetworkManager.js';
+import { THREE, scene, boxGeo } from './Engine.js?v=1.3';
+import { S } from './gamestate.js?v=1.3';
+import { W } from './Weapons.js?v=1.3';
+import { GAME } from '../../config.js?v=1.3';
+import { PICKUP_SPOTS, CHEST_SPOTS, boxes, world } from './Map.js?v=1.3';
+import { feed } from './FX.js?v=1.3';
+import { tone } from './AudioManager.js?v=1.3';
+import { buildWeapon } from './WeaponModels.js?v=1.3';
+import { buildVM } from './Combat.js?v=1.3';
+import { send } from '../network/NetworkManager.js?v=1.3';
 
 export const pk = [], chests = [];
 const beamGeo = new THREE.CylinderGeometry(.35, .35, 3, 10, 1, true);
 function putPickup(p,i){while(pk.length<=i)pk.push(null);pk[i]=p;return p;}
+function releaseMesh(mesh, allMaterials = false) {
+  const geometries = new Set(), materials = new Set();
+  mesh.traverse(o => {
+    if (o.geometry && o.userData.ownGeometry) geometries.add(o.geometry);
+    if (o.material && (allMaterials || o.userData.own)) {
+      for (const material of (Array.isArray(o.material) ? o.material : [o.material])) materials.add(material);
+    }
+  });
+  geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose());
+}
 function weaponPickup(x,z,w,i,kind='weapon') {
   const def=W[w], g=new THREE.Group();
-  const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.58,.68,.16,10),new THREE.MeshLambertMaterial({color:0x26313b}));
-  plinth.position.y=.1; plinth.userData.own=true; plinth.castShadow=true; plinth.receiveShadow=true; g.add(plinth);
+  const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.58,.68,.16,10),new THREE.MeshStandardMaterial({color:0x26313b,metalness:.52,roughness:.38}));
+  plinth.position.y=.1; plinth.userData.own=true; plinth.userData.ownGeometry=true; plinth.castShadow=true; plinth.receiveShadow=true; g.add(plinth);
   const halo=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,6,16),new THREE.MeshBasicMaterial({color:def.c}));
-  halo.rotation.x=Math.PI/2;halo.position.y=.2;halo.userData.own=true;g.add(halo);
+  halo.rotation.x=Math.PI/2;halo.position.y=.2;halo.userData.own=true;halo.userData.ownGeometry=true;g.add(halo);
   const b=buildWeapon(w);b.scale.setScalar(kind==='weapon'?1.5:1.15);b.position.y=1;g.add(b);
   const beam=new THREE.Mesh(beamGeo,new THREE.MeshBasicMaterial({color:def.c,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide,fog:false}));
   beam.position.y=1.5; beam.userData.own=true; g.add(beam); g.position.set(x,0,z); scene.add(g);
@@ -34,17 +44,18 @@ function makeChest(x,z,i) {
   const lock=new THREE.Mesh(boxGeo,trim);lock.scale.set(.19,.24,.055);lock.position.set(0,.54,-.478);g.add(lock);
   const lockCore=new THREE.Mesh(boxGeo,lamp);lockCore.scale.set(.075,.09,.024);lockCore.position.set(0,.54,-.512);g.add(lockCore);
   const lidMark=new THREE.Mesh(boxGeo,trim);lidMark.scale.set(.46,.025,.025);lidMark.position.set(0,.91,-.18);g.add(lidMark);
-  for(const sx of [-1,1]){const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.16,10),trim);hinge.rotation.z=Math.PI/2;hinge.position.set(sx*.34,.82,.44);g.add(hinge);}
+  for(const sx of [-1,1]){const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.16,10),trim);hinge.userData.ownGeometry=true;hinge.rotation.z=Math.PI/2;hinge.position.set(sx*.34,.82,.44);g.add(hinge);}
   g.position.set(x,0,z); scene.add(g); chests.push({x,z,i,mesh:g,lid,open:false});
 }
 function boosterPickup(x,z,kind,i){
   const g=new THREE.Group(),color=kind==='shield'?0x39bfff:0x5bff85,orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.42,metalness:.18,roughness:.28}));
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.035,8,24),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85}));ring.rotation.x=Math.PI/2;ring.position.y=.2;g.add(ring);
+  orb.userData.own=true;orb.userData.ownGeometry=true;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.035,8,24),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85}));ring.userData.own=true;ring.userData.ownGeometry=true;ring.rotation.x=Math.PI/2;ring.position.y=.2;g.add(ring);
   orb.position.y=1;g.add(orb);g.position.set(x,0,z);scene.add(g);putPickup({x,z,w:4,mesh:g,box:orb,on:true,t:0,i,kind},i);
 }
 export function initPickups() {
-  for(const p of pk){if(!p)continue;scene.remove(p.mesh);p.mesh.traverse(o=>{if(o.material&&o.userData.own)o.material.dispose();});} pk.length=0;
-  for(const c of chests){scene.remove(c.mesh);c.mesh.traverse(o=>{if(o.material)o.material.dispose();});} chests.length=0;
+  for(const p of pk){if(!p)continue;scene.remove(p.mesh);releaseMesh(p.mesh);} pk.length=0;
+  for(const c of chests){scene.remove(c.mesh);releaseMesh(c.mesh,true);} chests.length=0;
   PICKUP_SPOTS.forEach((s,i)=>weaponPickup(s.x,s.z,s.w,i));
   CHEST_SPOTS.forEach((s,i)=>makeChest(s.x,s.z,i));
 }
@@ -96,7 +107,7 @@ export function applyRoomLoot(state){
   if(!state)return;
   for(let i=0;i<(state.p||[]).length;i++){
     const item=state.p[i];if(!item)continue;const kind=item.kind||'drop';let p=pk[i];
-    if(p&&(p.kind!==kind||p.w!==item.w)){scene.remove(p.mesh);p.mesh.traverse(o=>{if(o.material&&o.userData.own)o.material.dispose();});p=null;}
+    if(p&&(p.kind!==kind||p.w!==item.w)){scene.remove(p.mesh);releaseMesh(p.mesh);p=null;}
     if(!p){if(kind==='health'||kind==='shield')boosterPickup(item.x,item.z,kind,i);else weaponPickup(item.x,item.z,item.w,i,kind);p=pk[i];}
     p.x=item.x;p.z=item.z;p.w=item.w;p.kind=item.kind||p.kind;
     if(item.on&&!p.on){p.on=true;p.mesh.visible=true;}else if(!item.on&&p.on)take(p);

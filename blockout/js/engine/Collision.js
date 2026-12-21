@@ -1,6 +1,6 @@
 // Ray/box intersection and player-vs-world movement.
-import { boxes, world } from './Map.js';
-import { GAME } from '../../config.js';
+import { boxes, world } from './Map.js?v=1.3';
+import { GAME } from '../../config.js?v=1.3';
 const { R, H } = GAME;
 
 export function slab(ox, oy, oz, dx, dy, dz, x0, y0, z0, x1, y1, z1) {

@@ -1,7 +1,7 @@
 // Articulated low-poly character rig. The decorative mesh stays inside the
 // existing 0.8 x 1.8 player hitbox and never changes collision dimensions.
-import { THREE } from './Engine.js';
-import { buildWeapon, FORE, GRIP } from './WeaponModels.js';
+import { THREE } from './Engine.js?v=1.3';
+import { buildWeapon, FORE, GRIP } from './WeaponModels.js?v=1.3';
 
 const mats = {};
 const METAL = new Set([0x667680, 0x14191f, 0x1c252c]);

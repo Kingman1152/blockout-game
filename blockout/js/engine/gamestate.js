@@ -1,5 +1,5 @@
 // Single shared mutable state object (avoids circular-import headaches).
-import { DEFAULT_SETTINGS, STORAGE_KEY } from '../../config.js';
+import { DEFAULT_SETTINGS, STORAGE_KEY } from '../../config.js?v=1.3';
 
 export const S = {
   cfg: { ...DEFAULT_SETTINGS },

@@ -1,7 +1,7 @@
 // Detailed low-poly gun models built from boxes/cylinders. Origin = right-hand grip, barrel points down -Z.
 // Used for the first-person viewmodel (with hands), the third-person held weapon, and the floor pickups.
-import { THREE, boxGeo } from './Engine.js';
-import { W } from './Weapons.js';
+import { THREE, boxGeo } from './Engine.js?v=1.3';
+import { W } from './Weapons.js?v=1.3';
 
 const cylGeo = new THREE.CylinderGeometry(.5, .5, 1, 14);   // unit cylinder along Y
 const coneGeo = new THREE.CylinderGeometry(0, .5, 1, 14);

@@ -1,5 +1,5 @@
 // Tiny WebAudio synth: no audio files needed.
-import { S } from './gamestate.js';
+import { S } from './gamestate.js?v=1.3';
 let AC = null, master = null;
 
 export function audio() {

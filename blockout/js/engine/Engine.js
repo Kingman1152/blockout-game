@@ -1,7 +1,7 @@
 // Renderer, scene, camera, viewmodel root.
 import * as THREE from 'three';
-import { S } from './gamestate.js';
-import { $ } from './utils.js';
+import { S } from './gamestate.js?v=1.3';
+import { $ } from './utils.js?v=1.3';
 
 export { THREE };
 export const canvas = $('#c');

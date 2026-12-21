@@ -1,14 +1,14 @@
 // Shooting, damage, reload, weapon switching, viewmodel.
-import { THREE, vm, boxGeo, cam } from './Engine.js';
-import { S } from './gamestate.js';
-import { W } from './Weapons.js';
-import { $, dirOf, r2 } from './utils.js';
-import { slab, rayWorld } from './Collision.js';
-import { tone, gunSnd } from './AudioManager.js';
-import { buildWeapon } from './WeaponModels.js';
-import { tracer, boom, feed, hitMark } from './FX.js';
-import { net, send, sendState } from '../network/NetworkManager.js';
-import { dropLoadout } from './Pickups.js';
+import { THREE, vm, boxGeo, cam } from './Engine.js?v=1.3';
+import { S } from './gamestate.js?v=1.3';
+import { W } from './Weapons.js?v=1.3';
+import { $, dirOf, r2 } from './utils.js?v=1.3';
+import { slab, rayWorld } from './Collision.js?v=1.3';
+import { tone, gunSnd } from './AudioManager.js?v=1.3';
+import { buildWeapon } from './WeaponModels.js?v=1.3';
+import { tracer, boom, feed, hitMark } from './FX.js?v=1.3';
+import { net, send, sendState } from '../network/NetworkManager.js?v=1.3';
+import { dropLoadout } from './Pickups.js?v=1.3';
 
 let pend = null; // damage to remote players accumulated during one shot
 

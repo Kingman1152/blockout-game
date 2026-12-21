@@ -1,8 +1,8 @@
 // Tracers, explosions, kill feed, hit marker.
-import { THREE, scene, boxGeo } from './Engine.js';
-import { S } from './gamestate.js';
-import { $ } from './utils.js';
-import { noise, tone } from './AudioManager.js';
+import { THREE, scene, boxGeo } from './Engine.js?v=1.3';
+import { S } from './gamestate.js?v=1.3';
+import { $ } from './utils.js?v=1.3';
+import { noise, tone } from './AudioManager.js?v=1.3';
 
 const fx = [];
 const trMat = new THREE.MeshBasicMaterial({ color: 0xffee99, transparent: true, opacity: .8 });
