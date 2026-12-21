@@ -36,6 +36,6 @@ The browser game files are in [`blockout/`](blockout/). Desktop launcher setup i
 
 ## Run in CodeHS
 
-[`CodeHS.html`](CodeHS.html) is a single-file build with the game's CSS and JavaScript bundled into the HTML. In CodeHS, create an **HTML/JavaScript** project, open its HTML file, and paste in the full contents of `CodeHS.html`. Run it with internet access so it can load Three.js and Supabase from their CDNs. Offline bot matches work without a Supabase connection; online rooms need it.
+[`CodeHS.html`](CodeHS.html) is a small loader for the live GitHub Pages game. Paste its contents into your CodeHS HTML project once; after that, new GitHub Pages deployments load automatically. If CodeHS blocks the embedded page, use **OPEN GAME IN NEW TAB**. Run with internet access so the game can load Three.js, Supabase, and the hosted game files.
 
-To rebuild `CodeHS.html` after changing the game, install Node.js, run `npm install --no-save esbuild`, then run `python tools/build_codehs.py`.
+To rebuild `CodeHS.html`, run `python tools/build_codehs.py`.
