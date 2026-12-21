@@ -33,11 +33,11 @@ export function initInput() {
 
   addEventListener('keydown', e => {
     if (S.state !== 'play') return;
-    if (GAMEKEYS.test(e.code)) e.preventDefault();
     if (S.chatTyping) {
       if (e.code === 'Escape') { e.preventDefault(); $('#chatInput').blur(); }
       return;
     }
+    if (GAMEKEYS.test(e.code)) e.preventDefault();
     if (S.online && !S.paused && (e.code === 'KeyT' || (e.code === 'Enter' && (S.P?.alive || S.spectator)))) { e.preventDefault(); $('#chatInput').focus(); return; }
     if (e.code === 'Tab') { S.sbOn = true; return; }
     if (S.deathWatching) {
