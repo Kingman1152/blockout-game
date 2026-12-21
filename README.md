@@ -4,7 +4,7 @@ BLOCKOUT is a browser-based first-person arena game with offline bots and online
 
 ## Run the game
 
-Double-click the **BLOCKOUT** desktop shortcut if you have set up the desktop launcher. To run from source, create the launcher environment and install its one dependency:
+Double-click the **BLOCKOUT** desktop shortcut if you have set up the desktop launcher. It checks the private GitHub repo for updates and asks before installing them. To run from source, create the launcher environment and install its one dependency:
 
 ```powershell
 python -m venv .desktop-env
