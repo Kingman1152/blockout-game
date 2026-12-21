@@ -23,7 +23,7 @@ The launcher starts a small local server and opens the game in its own WebView w
 
 ## Game features
 
-- 15 selectable arenas, including 10 larger maps
+-25 selectable maps to play with friends 
 - Free-for-all and team deathmatch, with offline bots and online rooms
 - Five weapon slots, drops, chests, shield and health boosters
 - 100 shield and 100 health; shield absorbs damage first
