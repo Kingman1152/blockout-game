@@ -12,7 +12,9 @@ python -m venv .desktop-env
 .\.desktop-env\Scripts\pythonw.exe desktop_launcher.py
 ```
 
-The launcher starts a small local server and opens the game in its own WebView window. WebView2 Runtime is required on Windows.
+The launcher opens the GitHub Pages version of the game in its own WebView window. WebView2 Runtime and an internet connection are required on Windows. Every push to `main` publishes the current game files through `.github/workflows/pages.yml`.
+
+The Pages site starts at [`index.html`](index.html), which opens [`blockout/Blockout.html`](blockout/Blockout.html). In the GitHub repository, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. After the first successful deployment, the launcher uses `https://kingman1152.github.io/blockout-game/`.
 
 ## Controls
 

@@ -22,7 +22,9 @@ button.p{background:#2d7fe0;border-color:#5aa0ff;font-size:18px;padding:14px 34p
 #feed div{background:rgba(0,0,0,.45);padding:3px 8px;margin-bottom:3px;border-radius:4px}
 #cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid #fff;border-radius:50%;opacity:.8}
 #cross:after{content:"";position:absolute;left:6px;top:6px;width:2px;height:2px;background:#fff}
-#hm{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;opacity:0;transition:opacity .15s;color:#fff;font-size:30px;line-height:30px;text-align:center}
+#hm{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px;opacity:0;transition:opacity .15s;color:#fff}
+#hm:before,#hm:after{content:"";position:absolute;left:13px;top:4px;width:2px;height:20px;background:currentColor;border-radius:2px}
+#hm:before{transform:rotate(45deg)}#hm:after{transform:rotate(-45deg)}
 #hm.on{opacity:1;transition:none}#hm.hs{color:#ff4040}
 #vig{position:absolute;inset:0;box-shadow:inset 0 0 150px 40px #f00;opacity:0}
 #scope{position:absolute;inset:0;background:radial-gradient(circle,transparent 0 30vmin,#000 30.3vmin);display:none}

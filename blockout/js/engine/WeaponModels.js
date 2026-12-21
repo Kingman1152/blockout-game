@@ -87,6 +87,33 @@ export function buildWeapon(wi, opt = {}) {
       bx(g,.075,.07,.18,0,.02,-.2,A); bx(g,.06,.16,.08,0,-.08,.08,DARK,.2); bx(g,.05,.12,.07,0,-.005,.13,MID);
       bx(g,.012,.02,.1,0,.085,-.12,LIGHT); break;
   }
+  // Shared finish details: top rail, receiver plates, fasteners and a textured grip.
+  // These stay within the existing weapon silhouette and make each model read cleanly at play distance.
+  const longGun = wi !== 4 && wi !== 9 && wi !== 6;
+  if (longGun) {
+    bx(g, .025, .018, .28, 0, .095, -.17, DARK); // accessory rail
+    for (let i = 0; i < 5; i++) bx(g, .032, .009, .018, 0, .107, -.28 + i * .045, LIGHT);
+    bx(g, .009, .045, .11, -.034, .005, -.12, A); // receiver accent plate
+    bx(g, .009, .045, .11, .034, .005, -.12, MID);
+  } else {
+    bx(g, .026, .012, .12, 0, .064, -.06, DARK); // compact sight rail
+    bx(g, .012, .024, .025, 0, .079, -.105, LIGHT);
+  }
+  // Grip checkering, small controls, and paired receiver pins.
+  for (let i = 0; i < 4; i++) bx(g, .042, .008, .012, 0, -.095 + i * .018, .105, LIGHT);
+  for (const x of [-.035, .035]) {
+    const pin = new THREE.Mesh(cylGeo, M(LIGHT)); pin.scale.set(.014, .004, .014); pin.position.set(x, .018, -.015); pin.rotation.x = Math.PI / 2; g.add(pin);
+  }
+  if (wi === 1) { // distinct scope caps and adjustment turrets
+    cy(g, .043, .025, 0, .1, -.205, LIGHT);
+    cy(g, .021, .045, .045, .1, -.06, DARK);
+    cy(g, .021, .045, -.045, .1, -.06, DARK);
+  } else if (wi === 0 || wi === 7 || wi === 8) { // compact optic for rifle family
+    bx(g, .045, .025, .075, 0, .112, -.12, MID);
+    bx(g, .028, .022, .038, 0, .135, -.12, wi === 8 ? 0x63e6d1 : 0x78caff);
+  } else if (wi === 3 || wi === 5) { // heat shield and side vent details
+    for (let i = 0; i < 3; i++) bx(g, .012, .018, .055, .039, .025, -.18 - i * .07, DARK);
+  }
   const mz = new THREE.Mesh(boxGeo, flashMat); mz.scale.set(.12, .12, .07); mz.position.set(0, MY[wi], MUZZLE[wi] - .04); mz.visible = false; g.add(mz);
   g.userData.muzzle = mz;
   if (opt.fp) { // first-person hands + sleeves

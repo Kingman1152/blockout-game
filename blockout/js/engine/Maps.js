@@ -110,23 +110,49 @@ for (const [id, name, style, sky, floor] of EXPANSIONS) {
   MAP_LIST.push({ id, name });
   MAPS[id] = { id, name, seed, build(m) {
     const half = 72; m.walls(half);
-    // A broad central landmark helps players orient while the family changes cover and lanes.
+    // Each expansion has its own landmark and cover plan; seeds keep every layout deterministic.
     const col = [0xa86742,0x657a89,0x737b82,0x527349,0x8297a1,0x39746f,0x8d744d,0x765080,0x665b55,0x9b5947][style];
-    if (style % 2 === 0) m.box(0,0,12,12,3.2,0,col); else m.box(0,0,8,8,5,0,col);
-    if (style === 0 || style === 4 || style === 8) {
-      for (const [x,z] of ringAt(29,12,Math.PI/12)) { m.box(x,z,5,5,2.5 + (style===4?1:0),0,col); }
-      for (let i=0;i<16;i++) { const a=i*Math.PI/8, r=48; m.box(Math.cos(a)*r,Math.sin(a)*r,7,3,1.8,0,col); }
-    } else if (style === 1 || style === 5 || style === 9) {
-      for (const z of [-46,-23,23,46]) for (const [a,b] of [[-58,-18],[-10,10],[18,58]]) m.box((a+b)/2,z,b-a,3,3.5,0,col);
-      for (const x of [-38,38]) for (const z of [-38,38]) m.box(x,z,9,9,1.5,0,0x29343d);
-    } else {
-      const step = style === 2 ? 19 : 24;
-      for (let x=-48;x<=48;x+=step) for(let z=-48;z<=48;z+=step) {
-        if (Math.hypot(x,z)<18 || m.rnd()<.28) continue;
-        const w=5+m.rnd()*5,d=5+m.rnd()*5,h=1.4+m.rnd()*3.2;
-        m.box(x+(m.rnd()-.5)*5,z+(m.rnd()-.5)*5,w,d,h,0,col);
+    if (style === 0) { // Redrock Basin: concentric broken canyon rings
+      m.box(0,0,20,20,2,0,col);
+      for (const [x,z] of ringAt(31,10,.12)) m.box(x,z,11,4,4.5,0,col);
+      for (const [x,z] of ringAt(52,14,.22)) m.box(x,z,8,3,2.2,0,0x81513a);
+    } else if (style === 1) { // Skyport: long runways and terminal islands
+      for (const z of [-42,0,42]) m.box(0,z,108,5,2.4,0,col);
+      for (const x of [-42,0,42]) for (const z of [-21,21]) m.box(x,z,13,13,4,0,0x506b7a);
+      for (const x of [-58,58]) m.box(x,0,5,72,3,0,0x29343d);
+    } else if (style === 2) { // Iron Foundry: dense staggered blocks around two hot lanes
+      for (const z of [-46,-23,23,46]) for (const x of [-46,-23,23,46]) if ((x+z)%46===0) m.box(x,z,16,12,5,0,col);
+      for (const x of [-12,12]) m.box(x,0,5,94,2,0,0xa94e35);
+      for (const [x,z] of ringAt(38,8,Math.PI/8)) m.box(x,z,5,5,8,0,0x303944);
+    } else if (style === 3) { // Overgrowth: branching paths around garden clearings
+      for (const z of [-48,-24,0,24,48]) m.box(0,z,82,3,2,0,col);
+      for (const x of [-48,-24,24,48]) m.box(x,0,3,82,2,0,col);
+      for (const [x,z] of [[-36,-36],[-36,36],[36,-36],[36,36],[0,-36],[0,36]]) {
+        m.box(x,z,15,15,1.4,0,0x6c8550); m.box(x,z,5,5,5,0,0x354b35);
       }
-      for (let i=0;i<8;i++) { const a=i*Math.PI/4; m.box(Math.cos(a)*38,Math.sin(a)*38,3,3,6,0,0x303944); }
+    } else if (style === 4) { // Frostline: central ice basin and radial fins
+      m.box(0,0,24,24,1.5,0,col);
+      for (let i=0;i<12;i++) { const a=i*Math.PI/6; m.box(Math.cos(a)*34,Math.sin(a)*34,15,4,5,0,col); }
+      for (const [x,z] of ringAt(55,8,Math.PI/8)) m.box(x,z,8,8,2,0,0x506675);
+    } else if (style === 5) { // Sunken City: offset street blocks and flooded plazas
+      for (const z of [-48,-24,24,48]) for (const x of [-45,-15,15,45]) m.box(x+(z%48?7:-7),z,18,12,2.5,0,col);
+      for (const [x,z] of [[-30,0],[0,-30],[30,0],[0,30]]) { m.box(x,z,18,18,.8,0,0x29494b); m.box(x,z,7,7,4,0,0x4e7772); }
+    } else if (style === 6) { // Mesa Station: tiered central mesa with four approaches
+      m.box(0,0,34,34,1.5,0,col); m.box(0,0,24,24,3,1.5,col); m.box(0,0,12,12,5,4.5,0x9b7448);
+      for (const [x,z] of [[0,-32],[0,32],[-32,0],[32,0]]) m.stairs(x,z,x? -Math.sign(x):0,z? -Math.sign(z):0,5,8,2,1,0x9b7448);
+      for (const [x,z] of ringAt(53,12,Math.PI/12)) m.box(x,z,6,6,2,0,0x67513c);
+    } else if (style === 7) { // Night Market: narrow winding stalls with central boulevard
+      for (const z of [-48,-32,-16,16,32,48]) for (const x of [-42,-21,21,42]) m.box(x,z,13,7,3,0,col);
+      for (const x of [-52,52]) m.box(x,0,5,88,4,0,0x34263f);
+      for (const [x,z] of ringAt(20,8,Math.PI/8)) m.box(x,z,5,5,5,0,0x9b72b0);
+    } else if (style === 8) { // Crater Field: broken outer rim and crater terraces
+      m.box(0,0,30,30,1,0,col); m.box(0,0,18,18,3,1,0x77706b);
+      for (const [x,z] of ringAt(39,12,Math.PI/12)) m.box(x,z,12,5,3.5,0,col);
+      for (const [x,z] of ringAt(59,16,Math.PI/16)) if (Math.abs(x)>12) m.box(x,z,8,4,1.6,0,0x514a45);
+    } else { // Canyon Run: parallel ridges crossed by narrow bridges
+      for (const x of [-48,-24,24,48]) m.box(x,0,9,104,6,0,col);
+      for (const z of [-36,0,36]) for (const x of [-36,0,36]) m.box(x,z,24,4,1.5,0,0xb86e56);
+      for (const z of [-52,52]) m.box(0,z,28,12,3,0,0x583b36);
     }
     const spawns = ringAt(59,16,Math.PI/16), chestSpots = ringAt(38,10,Math.PI/10).map(p=>({x:p[0],z:p[1]}));
     return { half, sky, fog:[sky,55,220], floor, grid:[col,0x303b44], spawns, chestSpots, pickups:18 };

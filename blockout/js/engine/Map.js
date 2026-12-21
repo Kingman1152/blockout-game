@@ -38,6 +38,14 @@ function stairs(x, z, dx, dz, n, width, len, sh, col) {
 function walls(half) {
   box(0, -half - 1, half * 2 + 4, 2, 12, 0, 0x45566b); box(0, half + 1, half * 2 + 4, 2, 12, 0, 0x45566b);
   box(-half - 1, 0, 2, half * 2, 12, 0, 0x45566b); box(half + 1, 0, 2, half * 2, 12, 0, 0x45566b);
+  // Raised coping makes the arena boundary read as a finished structure from below.
+  const cap = 0x71869a, y = 11.75;
+  box(0, -half - 1, half * 2 + 4, 2.4, .5, y, cap); box(0, half + 1, half * 2 + 4, 2.4, .5, y, cap);
+  box(-half - 1, 0, 2.4, half * 2, .5, y, cap); box(half + 1, 0, 2.4, half * 2, .5, y, cap);
+  for (let p = -half + 8; p < half; p += 16) {
+    box(p, -half - 1, 2.2, 2.5, 1.2, 0, 0x53697c); box(p, half + 1, 2.2, 2.5, 1.2, 0, 0x53697c);
+    box(-half - 1, p, 2.5, 2.2, 1.2, 0, 0x53697c); box(half + 1, p, 2.5, 2.2, 1.2, 0, 0x53697c);
+  }
 }
 function freeSpot(x, z, half, margin) {
   for (let r = 0; r < 24; r += 1.5) {
