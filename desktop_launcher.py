@@ -4,7 +4,7 @@ import ctypes
 import webview
 
 
-GAME_URL = "https://kingman1152.github.io/blockout-game/"
+GAME_URL = "https://kingman1152.github.io/blockout-game/blockout/Blockout.html?build=1.2"
 
 
 def main():

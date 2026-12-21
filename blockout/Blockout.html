@@ -22,6 +22,11 @@
 <body>
 <canvas id="c" tabindex="0"></canvas>
 
+<div id="splash" class="scr splash" aria-label="BLOCKOUT version 1.2">
+  <h1>BLOCK<b>OUT</b></h1>
+  <div class="splash-version">VERSION 1.2</div>
+</div>
+
 <div id="menu" class="scr">
   <h1>BLOCK<b>OUT</b></h1>
   <div id="version">VERSION 1.2</div>
@@ -83,5 +88,6 @@
 <div id="hint" class="need">ROTATE YOUR DEVICE TO LANDSCAPE</div>
 
 <script type="module" src="./js/main.js"></script>
+<script>setTimeout(() => document.getElementById('splash')?.remove(), 1600);</script>
 </body>
 </html>

@@ -7,6 +7,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10141b;color:#fff;fon
 .scr,.scr *{touch-action:pan-y}
 h1{font-size:clamp(32px,8vw,64px);margin:0;letter-spacing:4px}h1 b{color:#4aa8ff}
 #version{font-size:11px;letter-spacing:2px;font-weight:800;color:#8dbfff;opacity:.8;margin:-2px 0 3px}
+.splash{z-index:25;background:radial-gradient(ellipse at 50% 45%,#233b59,#10141b 65%);gap:8px}
+.splash h1{animation:splash-in .55s ease-out both}.splash-version{font-size:13px;letter-spacing:4px;font-weight:800;color:#8dbfff;animation:splash-in .8s .12s ease-out both}
+@keyframes splash-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 button{font:inherit;color:#fff;background:#25344a;border:1px solid #3c5272;border-radius:8px;padding:10px 18px;font-weight:700;letter-spacing:1px;cursor:pointer;touch-action:manipulation}
 button.p{background:#2d7fe0;border-color:#5aa0ff;font-size:18px;padding:14px 34px}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
