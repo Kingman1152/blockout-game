@@ -36,6 +36,6 @@ The browser game files are in [`blockout/`](blockout/). Desktop launcher setup i
 
 ## Run in CodeHS
 
-[`CodeHS.html`](CodeHS.html) is a small loader for the live GitHub Pages game. Paste its contents into your CodeHS HTML project once; it fetches the current game HTML and runs it in the CodeHS output document, so new GitHub Pages deployments load automatically. If CodeHS blocks the live files, use the fallback link. Run with internet access so the game can load Three.js, Supabase, and the hosted game files.
+[`CodeHS.html`](CodeHS.html) is a small loader for the live GitHub Pages game. Paste its contents into your CodeHS HTML project once; it fetches the current game HTML and runs it in the CodeHS output document, so new GitHub Pages deployments load automatically. Run with internet access so the game can load Three.js, Supabase, and the hosted game files.
 
 To rebuild `CodeHS.html`, run `python tools/build_codehs.py`.

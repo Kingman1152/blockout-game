@@ -19,11 +19,10 @@ def main():
     html,body{{margin:0;width:100%;height:100%;overflow:hidden;background:#10141b;color:#fff;font-family:system-ui,Segoe UI,Arial,sans-serif}}
     body{{display:grid;place-items:center}}
     #load{{text-align:center;color:#a9cfff;font-weight:800;letter-spacing:2px}}
-    #open{{display:block;margin-top:14px;color:#fff;font-size:12px;letter-spacing:0}}
   </style>
 </head>
 <body>
-  <div id="load">LOADING LIVE BLOCKOUT<div id="open" hidden>The CodeHS connection blocked the live files. <a href="{GAME_URL}" target="_blank" rel="noopener">Open the game in a new tab</a>.</div></div>
+  <div id="load">LOADING LIVE BLOCKOUT</div>
   <script>
     (async () => {{
       const source = new URL('{GAME_URL}');
@@ -37,8 +36,7 @@ def main():
         document.open(); document.write(page); document.close();
       }} catch (error) {{
         console.error(error);
-        document.getElementById('load').firstChild.textContent = 'BLOCKOUT COULD NOT LOAD';
-        document.getElementById('open').hidden = false;
+        document.getElementById('load').textContent = 'BLOCKOUT COULD NOT LOAD';
       }}
     }})();
   </script>
