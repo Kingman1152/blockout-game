@@ -12,6 +12,4 @@ initInput();
 initMenu();
 startLoop();
 
-const splashName = document.getElementById('splashName');
-if (splashName) splashName.textContent = (S.cfg.name || 'PLAYER').trim().toUpperCase();
 setTimeout(() => document.getElementById('splash')?.remove(), 1900);
