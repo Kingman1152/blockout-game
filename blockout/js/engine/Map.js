@@ -6,7 +6,15 @@ export const boxes = [], SPAWNS = [], PICKUP_SPOTS = [], CHEST_SPOTS = [];
 export const world = { half: 50, id: 'blockout', name: 'Blockout' };
 
 let objs = [], mats = {};
-const mat = col => mats[col] || (mats[col] = new THREE.MeshLambertMaterial({ color: col }));
+const mat = col => mats[col] || (mats[col] = new THREE.MeshStandardMaterial({ color: col, roughness: .72, metalness: .12 }));
+function makeChamferedBox() {
+  const s = new THREE.Shape(), a = .46;
+  s.moveTo(-a, -a); s.lineTo(a, -a); s.lineTo(a, a); s.lineTo(-a, a); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: .92, steps: 1, bevelEnabled: true, bevelSegments: 1, bevelSize: .04, bevelThickness: .04, curveSegments: 1 });
+  g.translate(0, 0, -.46); return g;
+}
+const coverGeo = makeChamferedBox();
+const sharedGeometries = new Set([boxGeo, coverGeo]);
 const edgeColor = col => {
   const r=(col>>16)&255,g=(col>>8)&255,b=col&255;
   return (Math.min(255,r+56)<<16)|(Math.min(255,g+56)<<8)|Math.min(255,b+56);
@@ -20,7 +28,7 @@ function rng(seed) {
 function clear() {
   for (const o of objs) {
     scene.remove(o);
-    if (o.geometry && o.geometry !== boxGeo) o.geometry.dispose();
+    if (o.geometry && !sharedGeometries.has(o.geometry)) o.geometry.dispose();
     if (o.material && !o.userData.shared) o.material.dispose();
   }
   objs = []; for (const k in mats) mats[k].dispose(); mats = {};
@@ -29,13 +37,21 @@ function clear() {
 
 function box(cx, cz, w, d, h, y0 = 0, col = 0x5a6b82) {
   boxes.push({ x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: cz + d / 2, y0, y1: y0 + h });
-  const m = new THREE.Mesh(boxGeo, mat(col)); m.scale.set(w, h, d); m.position.set(cx, y0 + h / 2, cz);
+  const m = new THREE.Mesh(coverGeo, mat(col)); m.scale.set(w, h, d); m.position.set(cx, y0 + h / 2, cz);
   m.castShadow = true; m.receiveShadow = true; m.userData.shared = true; scene.add(m); objs.push(m);
   // Colored top plates give cover, pillars, stairs and walls a finished edge across every arena.
   if (h >= 2 && w >= 2.5 && d >= 2.5 && w <= 32 && d <= 32) {
-    const edge = new THREE.Mesh(boxGeo, mat(edgeColor(col)));
+    const edge = new THREE.Mesh(coverGeo, mat(edgeColor(col)));
     edge.scale.set(w * .88, .08, d * .88); edge.position.set(cx, y0 + h + .04, cz);
     edge.castShadow = true; edge.receiveShadow = true; edge.userData.shared = true; scene.add(edge); objs.push(edge);
+  }
+  // Medium cover gets inset-looking ID plates on each face, so structures read as built objects instead of raw blocks.
+  if (h >= 2.5 && w >= 4 && d >= 4 && w <= 24 && d <= 24) {
+    const y = y0 + h * .62, ph = Math.min(.38, h * .24), detail = mat(edgeColor(col));
+    for (const side of [-1, 1]) {
+      const faceZ = new THREE.Mesh(boxGeo, detail); faceZ.scale.set(w * .5, ph, .025); faceZ.position.set(cx, y, cz + side * (d * .5 + .014)); faceZ.userData.shared = true; scene.add(faceZ); objs.push(faceZ);
+      const faceX = new THREE.Mesh(boxGeo, detail); faceX.scale.set(.025, ph, d * .5); faceX.position.set(cx + side * (w * .5 + .014), y, cz); faceX.userData.shared = true; scene.add(faceX); objs.push(faceX);
+    }
   }
 }
 // Stairs rise from (x,z) in direction (dx,dz); step height sh keeps them walkable (auto-step <= 0.5).

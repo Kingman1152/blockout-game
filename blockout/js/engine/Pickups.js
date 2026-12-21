@@ -25,14 +25,21 @@ function weaponPickup(x,z,w,i,kind='weapon') {
   const p={x,z,w,mesh:g,box:b,on:true,t:0,i,kind}; return putPickup(p,i);
 }
 function makeChest(x,z,i) {
-  const g=new THREE.Group(), wood=new THREE.MeshLambertMaterial({color:0x80502d}), trim=new THREE.MeshLambertMaterial({color:0xe6b34d});
+  const g=new THREE.Group(), wood=new THREE.MeshStandardMaterial({color:0x80502d,roughness:.78}), trim=new THREE.MeshStandardMaterial({color:0xe6b34d,metalness:.72,roughness:.32}), dark=new THREE.MeshStandardMaterial({color:0x202832,metalness:.45,roughness:.42}), lamp=new THREE.MeshStandardMaterial({color:0x58d8ff,emissive:0x1680b0,emissiveIntensity:.8,metalness:.15,roughness:.3});
   const base=new THREE.Mesh(boxGeo,wood); base.scale.set(1.2,.65,.85); base.position.y=.42; g.add(base);
   const lid=new THREE.Mesh(boxGeo,wood); lid.scale.set(1.23,.2,.88); lid.position.y=.83; g.add(lid);
   const band=new THREE.Mesh(boxGeo,trim); band.scale.set(.16,.72,.9); band.position.set(0,.48,0); g.add(band);
+  for(const sx of [-1,1]) for(const sz of [-1,1]){const guard=new THREE.Mesh(boxGeo,dark);guard.scale.set(.08,.64,.09);guard.position.set(sx*.55,.43,sz*.385);guard.castShadow=true;g.add(guard);}
+  const front=new THREE.Mesh(boxGeo,dark);front.scale.set(.48,.32,.045);front.position.set(0,.52,-.445);g.add(front);
+  const lock=new THREE.Mesh(boxGeo,trim);lock.scale.set(.19,.24,.055);lock.position.set(0,.54,-.478);g.add(lock);
+  const lockCore=new THREE.Mesh(boxGeo,lamp);lockCore.scale.set(.075,.09,.024);lockCore.position.set(0,.54,-.512);g.add(lockCore);
+  const lidMark=new THREE.Mesh(boxGeo,trim);lidMark.scale.set(.46,.025,.025);lidMark.position.set(0,.91,-.18);g.add(lidMark);
+  for(const sx of [-1,1]){const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.16,10),trim);hinge.rotation.z=Math.PI/2;hinge.position.set(sx*.34,.82,.44);g.add(hinge);}
   g.position.set(x,0,z); scene.add(g); chests.push({x,z,i,mesh:g,lid,open:false});
 }
 function boosterPickup(x,z,kind,i){
-  const g=new THREE.Group(),color=kind==='shield'?0x39bfff:0x5bff85,orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.28}));
+  const g=new THREE.Group(),color=kind==='shield'?0x39bfff:0x5bff85,orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.42,metalness:.18,roughness:.28}));
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.035,8,24),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85}));ring.rotation.x=Math.PI/2;ring.position.y=.2;g.add(ring);
   orb.position.y=1;g.add(orb);g.position.set(x,0,z);scene.add(g);putPickup({x,z,w:4,mesh:g,box:orb,on:true,t:0,i,kind},i);
 }
 export function initPickups() {

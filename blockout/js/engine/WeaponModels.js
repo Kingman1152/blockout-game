@@ -5,8 +5,16 @@ import { W } from './Weapons.js';
 
 const cylGeo = new THREE.CylinderGeometry(.5, .5, 1, 14);   // unit cylinder along Y
 const coneGeo = new THREE.CylinderGeometry(0, .5, 1, 14);
+function makeChamferedBox() {
+  const s = new THREE.Shape(), a = .46;
+  s.moveTo(-a, -a); s.lineTo(a, -a); s.lineTo(a, a); s.lineTo(-a, a); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: .92, steps: 1, bevelEnabled: true, bevelSegments: 1, bevelSize: .04, bevelThickness: .04, curveSegments: 1 });
+  g.translate(0, 0, -.46); return g;
+}
+const detailBoxGeo = makeChamferedBox();
 const mats = {};
-const M = c => mats[c] || (mats[c] = new THREE.MeshLambertMaterial({ color: c }));
+const METAL = new Set([0x23262b, 0x3b4047, 0x585f6a, 0x667680]);
+const M = c => mats[c] || (mats[c] = new THREE.MeshStandardMaterial({ color: c, metalness: METAL.has(c) ? .62 : .14, roughness: METAL.has(c) ? .38 : .66 }));
 const flashMat = new THREE.MeshBasicMaterial({ color: 0xffe08a, fog: false });
 const lensMat = new THREE.MeshBasicMaterial({ color: 0x66ccff, fog: false });
 const DARK = 0x23262b, MID = 0x3b4047, LIGHT = 0x585f6a, WOOD = 0x6b4a2b, SKIN = 0xe0b090, SLEEVE = 0x3c4a3a;
@@ -17,7 +25,7 @@ export const GRIP = [.08, .1, .07, .05, .03, .08, 0, .08, .07, .03, .1, .08, .05
 export const MUZZLE = [-.72, -.99, -.42, -.73, -.17, -.72, -.63, -.7, -.68, -.22, -.94, -.64, -.78];
 const MY = [.02, .02, .02, .03, .035, .03, .03, .02, .02, .035, .025, .03, .025];
 
-const bx = (g, w, h, d, x, y, z, col, rx = 0) => { const m = new THREE.Mesh(boxGeo, M(col)); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true; g.add(m); return m; };
+const bx = (g, w, h, d, x, y, z, col, rx = 0) => { const m = new THREE.Mesh(detailBoxGeo, M(col)); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true; g.add(m); return m; };
 const cy = (g, r, len, x, y, z, col) => { const m = new THREE.Mesh(cylGeo, M(col)); m.scale.set(r * 2, len, r * 2); m.position.set(x, y, z); m.rotation.x = Math.PI / 2; m.castShadow = true; g.add(m); return m; };
 
 export function buildWeapon(wi, opt = {}) {

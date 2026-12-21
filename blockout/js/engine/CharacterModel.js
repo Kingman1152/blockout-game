@@ -1,15 +1,33 @@
 // Articulated low-poly character rig. The decorative mesh stays inside the
 // existing 0.8 x 1.8 player hitbox and never changes collision dimensions.
-import { THREE, boxGeo } from './Engine.js';
+import { THREE } from './Engine.js';
 import { buildWeapon, FORE, GRIP } from './WeaponModels.js';
 
 const mats = {};
-const M = c => mats[c] || (mats[c] = new THREE.MeshLambertMaterial({ color: c }));
-const bx = (parent,w,h,d,x,y,z,material) => { const m=new THREE.Mesh(boxGeo,material);m.scale.set(w,h,d);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m; };
-const joint = (parent,r,material,x=0,y=0,z=0) => { const m=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m; };
+const METAL = new Set([0x667680, 0x14191f, 0x1c252c]);
+const M = c => mats[c] || (mats[c] = new THREE.MeshStandardMaterial({ color: c, metalness: METAL.has(c) ? .5 : .12, roughness: METAL.has(c) ? .4 : .7 }));
+mats[0x36c7e8] = new THREE.MeshStandardMaterial({ color: 0x36c7e8, emissive: 0x087e9d, emissiveIntensity: .8, metalness: .14, roughness: .28 });
+function makeChamferedBox() {
+  const s = new THREE.Shape(), a = .46;
+  s.moveTo(-a, -a); s.lineTo(a, -a); s.lineTo(a, a); s.lineTo(-a, a); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: .92, steps: 1, bevelEnabled: true, bevelSegments: 1, bevelSize: .04, bevelThickness: .04, curveSegments: 1 });
+  g.translate(0, 0, -.46); return g;
+}
+const armorBoxGeo = makeChamferedBox(), jointGeo = new THREE.SphereGeometry(1, 12, 8);
+const bx = (parent,w,h,d,x,y,z,material) => { const m=new THREE.Mesh(armorBoxGeo,material);m.scale.set(w,h,d);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m; };
+const joint = (parent,r,material,x=0,y=0,z=0) => { const m=new THREE.Mesh(jointGeo,material);m.scale.setScalar(r);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m; };
+function plateGeometry(points,depth){
+  const shape=new THREE.Shape();shape.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);shape.closePath();
+  const geo=new THREE.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:true,bevelSegments:1,bevelSize:.012,bevelThickness:.01,curveSegments:1});geo.translate(0,0,-depth/2);
+  return geo;
+}
+const chestPlateGeo=plateGeometry([[-.17,.08],[-.20,.36],[-.13,.48],[.13,.48],[.20,.36],[.17,.08],[0,.035]],.045);
+const chestRigGeo=plateGeometry([[-.12,.22],[-.14,.35],[-.10,.40],[.10,.40],[.14,.35],[.12,.22]],.035);
+const plate=(parent,geo,material,x,y,z)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
+const ellipsoid=(parent,material,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(jointGeo,material);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
 
 export function mkCharacter(col) {
-  const g=new THREE.Group(), body=new THREE.MeshLambertMaterial({color:col});
+  const g=new THREE.Group(), body=new THREE.MeshStandardMaterial({color:col,metalness:.16,roughness:.58});
   const pants=M(0x293440),boot=M(0x14191f),belt=M(0x1c252c),vest=M(0x303b42),skin=M(0xd8a37e),visor=M(0x111923),metal=M(0x667680),glow=M(0x36c7e8),rubber=M(0x10171d),cloth=M(0x46535b);
 
   // Hip pivots with separate knees, shins and boots for a readable stride.
@@ -33,15 +51,16 @@ export function mkCharacter(col) {
   const torso=new THREE.Group();torso.position.y=.84;g.add(torso);
   bx(torso,.43,.16,.26,0,0,0,belt);
   bx(torso,.47,.56,.30,0,.32,0,body);
-  bx(torso,.37,.36,.07,0,.33,-.17,vest); // chest plate
+  plate(torso,chestPlateGeo,vest,0,0,-.17); // sculpted chest plate
   bx(torso,.37,.38,.12,0,.30,.19,vest); // back plate
-  bx(torso,.30,.24,.08,0,.35,-.22,metal); // readable chest rig
+  plate(torso,chestRigGeo,metal,0,0,-.205); // raised chest rig
   bx(torso,.22,.12,.035,0,.44,-.273,body); // unit plate
   for(let i=0;i<3;i++)bx(torso,.025,.08,.018,-.08+i*.08,.29,-.273,cloth); // chest ventilation
   bx(torso,.39,.045,.035,0,.15,-.222,metal); // lower armor seam
   for(const side of [-1,1]){
     bx(torso,.12,.20,.31,side*.30,.48,0,body); // shoulder silhouette
     bx(torso,.10,.20,.33,side*.30,.48,0,metal); // shoulder armor edge
+    ellipsoid(torso,body,side*.30,.49,-.005,.095,.105,.16); // rounded pauldron shell
     bx(torso,.16,.13,.035,side*.30,.49,-.17,body); // colored shoulder plate
     bx(torso,.09,.025,.018,side*.30,.49,-.191,glow);
     bx(torso,.09,.18,.12,side*.24,.29,-.225,metal); // magazine pouch
@@ -65,7 +84,7 @@ export function mkCharacter(col) {
 
   const head=new THREE.Group();head.position.set(0,.67,0);torso.add(head);
   joint(head,.16,skin,0,0,0);
-  const helmet=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),body);helmet.scale.set(1,.65,1);helmet.position.y=.10;helmet.castShadow=true;helmet.receiveShadow=true;head.add(helmet);
+  const helmet=new THREE.Mesh(new THREE.SphereGeometry(.18,14,10),body);helmet.scale.set(1,.65,1);helmet.position.y=.10;helmet.castShadow=true;helmet.receiveShadow=true;head.add(helmet);
   bx(head,.19,.035,.20,0,.205,0,metal); // helmet rail
   bx(head,.08,.025,.12,0,.231,0,body);
   bx(head,.25,.055,.035,0,.015,-.158,visor); // forward visor
