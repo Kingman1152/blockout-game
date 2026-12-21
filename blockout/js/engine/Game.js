@@ -40,10 +40,10 @@ export function startMatch(opts = {}) {
     for (const e of S.ents) spawn(e);
   }
   P.yaw = Math.atan2(P.x, P.z); buildVM(); buildWbar();
-  S.matchT = S.online ? 1e9 : GAME.MATCH_TIME; S.state = 'play'; S.paused = false; S.fireHeld = false; S.ads = false; S.respT = 0; S.respawnQueued = false; S.spectateId = null; S.spectateTarget = null;
+  S.matchT = S.online ? 1e9 : GAME.MATCH_TIME; S.state = 'play'; S.paused = false; S.fireHeld = false; S.ads = false; S.respT = 0; S.respawnQueued = false; S.spectateId = null; S.spectateTarget = null; S.deathWatching = false;
   for (const k in S.keys) S.keys[k] = false; $('#feed').innerHTML = ''; $('#chatLog').innerHTML = '';
   for (const id of ['menu', 'end', 'pause', 'sb']) $('#' + id).classList.add('hide');
-  $('#resp').classList.add('hide'); $('#hud').classList.remove('hide');
+  $('#resp').classList.add('hide'); $('#resp').classList.remove('watching'); $('#hud').classList.remove('hide');
   $('#watchBar').classList.toggle('hide', !S.spectator); $('#chat').classList.toggle('hide', !S.online);
   $('#watchName').textContent = 'Waiting for players…';
   $('#touch').classList.toggle('hide', !S.touch || S.spectator); if (S.touch) placeJB();
@@ -74,24 +74,33 @@ export function respawnPlayer() {
   const p = S.P;
   if (!p || p.alive || S.spectator || S.state !== 'play') return;
   if (S.respT > 0) { S.respawnQueued = true; $('#respawnNow').textContent = 'RESPAWN QUEUED'; return; }
-  spawn(p); S.spectateId = null; S.spectateTarget = null;
+  spawn(p); S.spectateId = null; S.spectateTarget = null; S.deathWatching = false;
   S.respawnQueued = false;
-  $('#resp').classList.add('hide'); buildVM();
+  $('#resp').classList.add('hide'); $('#resp').classList.remove('watching'); $('#spectateDeath').textContent = 'SPECTATE'; buildVM();
   if (net.on) sendState();
 }
 
 export function toMenu() {
-  netStop(); S.state = 'menu'; S.paused = false; S.spectator = false; S.chatTyping = false; document.exitPointerLock?.();
+  netStop(); S.state = 'menu'; S.paused = false; S.spectator = false; S.deathWatching = false; S.chatTyping = false; document.exitPointerLock?.();
   for (const id of ['end', 'pause', 'hud', 'touch']) $('#' + id).classList.add('hide');
   $('#menu').classList.remove('hide');
 }
 
 export function cycleSpectator(step = 1) {
-  if (!S.spectator) return;
-  const live = S.ents.filter(e => e.id && e.alive && (e.remote || e.nb));
-  if (!live.length) { S.spectateId = null; return; }
-  const i = live.findIndex(e => e.id === S.spectateId);
-  S.spectateId = live[i < 0 ? 0 : (i + step + live.length) % live.length].id;
+  if (!S.spectator && !S.deathWatching) return;
+  const live = S.ents.filter(e => e !== S.P && e.alive && (S.spectator ? e.id && (e.remote || e.nb) : (e.bot || e.remote || e.nb)));
+  if (!live.length) { S.spectateId = null; S.spectateTarget = null; return; }
+  const i = live.findIndex(e => e === S.spectateTarget || (S.spectateId && e.id === S.spectateId));
+  const target = live[i < 0 ? 0 : (i + step + live.length) % live.length];
+  S.spectateId = target.id || null; S.spectateTarget = S.deathWatching ? target : null;
+}
+
+export function spectateAfterDeath() {
+  if (S.spectator || S.P?.alive || S.state !== 'play') return;
+  S.deathWatching = true;
+  $('#resp').classList.add('watching');
+  cycleSpectator(1);
+  $('#spectateDeath').textContent = 'SPECTATING · [ ] NEXT';
 }
 
 export function sim(dt) {

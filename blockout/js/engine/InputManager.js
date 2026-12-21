@@ -37,8 +37,14 @@ export function initInput() {
       if (e.code === 'Escape') { e.preventDefault(); $('#chatInput').blur(); }
       return;
     }
-    if (S.online && !S.paused && (e.code === 'KeyT' || e.code === 'Enter')) { e.preventDefault(); $('#chatInput').focus(); return; }
+    if (S.online && !S.paused && (e.code === 'KeyT' || (e.code === 'Enter' && (S.P?.alive || S.spectator)))) { e.preventDefault(); $('#chatInput').focus(); return; }
     if (e.code === 'Tab') { S.sbOn = true; return; }
+    if (S.deathWatching) {
+      if (e.code === 'BracketLeft') cycleSpectator(-1);
+      if (e.code === 'BracketRight') cycleSpectator(1);
+      if (e.code === 'Enter' || e.code === 'Space') respawnPlayer();
+      return;
+    }
     if (S.spectator) {
       if (e.code === 'BracketLeft') cycleSpectator(-1);
       if (e.code === 'BracketRight') cycleSpectator(1);
@@ -66,7 +72,7 @@ export function initInput() {
     P.yaw -= e.movementX * s; P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch - e.movementY * s));
   });
   addEventListener('mousedown', e => {
-    if (S.state !== 'play' || S.paused || e.target.closest('#wbar, #chat, #watchBar')) return;
+    if (S.state !== 'play' || S.paused || e.target.closest('#wbar, #chat, #watchBar, #resp')) return;
     try { cv.focus(); } catch {}
     if (document.pointerLockElement !== cv && !S.lockFailed) { try { const r = cv.requestPointerLock?.(); r?.catch?.(() => { S.lockFailed = true; }); } catch { S.lockFailed = true; } }
     audio();
@@ -77,7 +83,7 @@ export function initInput() {
   addEventListener('wheel', e => { if (S.state === 'play' && !S.paused && !e.target.closest('#chat, #watchBar') && S.P.alive) cycleW(e.deltaY > 0 ? 1 : -1); }, { passive: true });
   document.addEventListener('pointerlockerror', () => { S.lockFailed = true; });
   document.addEventListener('pointerlockchange', () => {
-    if (!S.touch && S.state === 'play' && document.pointerLockElement !== cv && !S.paused && !S.lockFailed && !S.chatTyping) setPause(true);
+    if (!S.touch && S.state === 'play' && S.P?.alive && document.pointerLockElement !== cv && !S.paused && !S.lockFailed && !S.chatTyping) setPause(true);
   });
 
   // ---- touch controls ----

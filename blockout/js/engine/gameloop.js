@@ -44,7 +44,19 @@ function frame() {
       S.spectateId = followed?.id || null;
       $('#watchName').textContent = followed ? `FOLLOWING ${followed.name}` : (net.on ? 'WAITING FOR PLAYERS…' : 'CONNECTING TO ROOM…');
       $('#viewMode').textContent = 'SPECTATING · [ ] CYCLE PLAYER';
-    } else followed = !P.alive && (S.spectateTarget || (S.spectateId && (S.remotes[S.spectateId] || S.nbots[S.spectateId] || S.ents.find(e => e.id === S.spectateId))));
+    } else if (!P.alive && S.deathWatching) {
+      const live = S.ents.filter(e => e !== P && e.alive && (e.bot || e.remote || e.nb));
+      followed = live.find(e => e === S.spectateTarget || (S.spectateId && e.id === S.spectateId)) || live[0];
+      S.spectateTarget = followed || null; S.spectateId = followed?.id || null;
+      $('#following').textContent = followed ? `SPECTATING ${followed.name}` : 'NO LIVE PLAYERS TO WATCH';
+      $('#spectateDeath').textContent = 'NEXT PLAYER';
+    } else {
+      followed = !P.alive && (S.spectateTarget || (S.spectateId && (S.remotes[S.spectateId] || S.nbots[S.spectateId] || S.ents.find(e => e.id === S.spectateId))));
+      if (!P.alive) {
+        $('#following').textContent = followed ? `FOLLOWING ${followed.name || 'THE KILLER'}` : 'NO KILLER TO FOLLOW';
+        $('#spectateDeath').textContent = 'SPECTATE';
+      }
+    }
     const third = !!followed || (P.alive && S.cameraMode === 'third' && !S.ads);
     const tgt = !third && S.ads && P.alive ? fov / w.zoom : fov;
     cam.fov += (tgt - cam.fov) * Math.min(1, 14 * dt); cam.updateProjectionMatrix();

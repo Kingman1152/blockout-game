@@ -20,6 +20,7 @@ export const S = {
   respT: 0,
   spectateId: null, // killer followed during the local player's respawn countdown
   spectateTarget: null,
+  deathWatching: false,
   cameraMode: 'first', // first | third; death spectating always uses third person
   touch: matchMedia('(pointer:coarse)').matches ||
          (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer:fine)').matches),

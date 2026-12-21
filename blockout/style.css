@@ -53,6 +53,8 @@ button.p{background:#2d7fe0;border-color:#5aa0ff;font-size:18px;padding:14px 34p
 #following{font-size:12px;letter-spacing:1px;opacity:.8;text-align:center}
 #rc{font-size:15px;font-weight:800;letter-spacing:2px;color:#93c9ff}
 #resp button{position:relative;z-index:1;margin-top:10px;min-width:180px;pointer-events:auto;touch-action:manipulation}#resp button:disabled{opacity:.65}#resp small{font-size:11px;opacity:.7}
+#resp .resp-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:min(420px,94vw)}#resp .resp-actions button{margin:0}
+#resp.watching{inset:auto;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 20px));padding:12px;background:#08101bd9;border:1px solid #ffffff35;border-radius:14px;backdrop-filter:blur(2px)}#resp.watching .resp-title{font-size:24px}
 #sb{position:fixed;inset:0;z-index:15;background:#000a;display:flex;align-items:center;justify-content:center;pointer-events:none}
 table{border-collapse:collapse;min-width:min(520px,92vw);background:#10141bee}td,th{padding:6px 12px;border-bottom:1px solid #fff2;text-align:left}tr.me{color:#6cf;font-weight:800}
 #touch{position:fixed;inset:0;z-index:6;display:none}.touch #touch{display:block}.touch #wbar span{padding:8px 10px}

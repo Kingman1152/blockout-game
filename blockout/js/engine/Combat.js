@@ -32,6 +32,7 @@ export function hurt(v, amt, att, head, wn) {
     if (v.nb && net.on) send('x', { k: att.id || null, kn: att.name, vn: v.name, w: wn, h: head ? 1 : 0 }); // lobby bot died
     if (v === S.P) {
       dropLoadout(v);
+      S.deathWatching = false; $('#resp').classList.remove('watching'); $('#spectateDeath').textContent = 'SPECTATE';
       S.spectateId = att && att !== v ? att.id : null;
       S.spectateTarget = att && att !== v && Number.isFinite(att.x) ? att : null;
       S.respawnQueued = false;

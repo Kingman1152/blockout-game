@@ -6,7 +6,7 @@ import { world } from './Map.js';
 import { $ } from './utils.js';
 import { audio, vol } from './AudioManager.js';
 import { switchW } from './Combat.js';
-import { startMatch, toMenu, setPause, createRoom, joinRoom, spectateRoom, cycleSpectator, respawnPlayer } from './Game.js';
+import { startMatch, toMenu, setPause, createRoom, joinRoom, spectateRoom, cycleSpectator, spectateAfterDeath, respawnPlayer } from './Game.js';
 import { net, sendChat } from '../network/NetworkManager.js';
 
 export function toast(m, col = '#c33', ms = 4500) {
@@ -124,6 +124,7 @@ export function initMenu() {
   $('#leave').addEventListener('click', toMenu);
   $('#watchPrev').addEventListener('click', () => cycleSpectator(-1));
   $('#watchNext').addEventListener('click', () => cycleSpectator(1));
+  $('#spectateDeath').addEventListener('click', spectateAfterDeath);
   $('#watchLeave').addEventListener('click', toMenu);
   $('#watchJoin').addEventListener('click', () => startMatch({ online: true, room: S.room, map: S.mapId, mode: S.mode, bots: S.botFill, diff: S.cfg.diff }));
   const chatInput = $('#chatInput');
