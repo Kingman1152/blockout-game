@@ -24,7 +24,7 @@ button.p{background:#2d7fe0;border-color:#5aa0ff;font-size:18px;padding:14px 34p
 .set select{background:#16202e;color:#fff;border:1px solid #3c5272;border-radius:6px;padding:5px 6px;font:inherit}
 .set input[type=text]{user-select:text;-webkit-user-select:text;background:#16202e;color:#fff;border:1px solid #3c5272;border-radius:6px;padding:5px 8px;font:inherit}
 .set input[type=checkbox]{width:20px;height:20px}
-#hud{position:fixed;inset:0;pointer-events:none;z-index:5;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:8;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #top{position:absolute;top:8px;left:50%;transform:translateX(-50%);text-align:center;font-weight:800;font-size:22px;text-shadow:0 1px 4px #000}
 #top small{display:block;font-size:11px;opacity:.7}
 #feed{position:absolute;top:8px;right:10px;text-align:right;font-size:13px;text-shadow:0 1px 3px #000}
@@ -52,7 +52,7 @@ button.p{background:#2d7fe0;border-color:#5aa0ff;font-size:18px;padding:14px 34p
 #resp .resp-title{font-size:clamp(28px,6vw,46px);font-weight:900;letter-spacing:3px}
 #following{font-size:12px;letter-spacing:1px;opacity:.8;text-align:center}
 #rc{font-size:15px;font-weight:800;letter-spacing:2px;color:#93c9ff}
-#resp button{margin-top:10px;min-width:180px;pointer-events:auto}#resp button:disabled{opacity:.65}#resp small{font-size:11px;opacity:.7}
+#resp button{position:relative;z-index:1;margin-top:10px;min-width:180px;pointer-events:auto;touch-action:manipulation}#resp button:disabled{opacity:.65}#resp small{font-size:11px;opacity:.7}
 #sb{position:fixed;inset:0;z-index:15;background:#000a;display:flex;align-items:center;justify-content:center;pointer-events:none}
 table{border-collapse:collapse;min-width:min(520px,92vw);background:#10141bee}td,th{padding:6px 12px;border-bottom:1px solid #fff2;text-align:left}tr.me{color:#6cf;font-weight:800}
 #touch{position:fixed;inset:0;z-index:6;display:none}.touch #touch{display:block}.touch #wbar span{padding:8px 10px}
