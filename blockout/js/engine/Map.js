@@ -7,6 +7,10 @@ export const world = { half: 50, id: 'blockout', name: 'Blockout' };
 
 let objs = [], mats = {};
 const mat = col => mats[col] || (mats[col] = new THREE.MeshLambertMaterial({ color: col }));
+const edgeColor = col => {
+  const r=(col>>16)&255,g=(col>>8)&255,b=col&255;
+  return (Math.min(255,r+56)<<16)|(Math.min(255,g+56)<<8)|Math.min(255,b+56);
+};
 
 function rng(seed) {
   let s = seed;
@@ -27,6 +31,12 @@ function box(cx, cz, w, d, h, y0 = 0, col = 0x5a6b82) {
   boxes.push({ x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: cz + d / 2, y0, y1: y0 + h });
   const m = new THREE.Mesh(boxGeo, mat(col)); m.scale.set(w, h, d); m.position.set(cx, y0 + h / 2, cz);
   m.castShadow = true; m.receiveShadow = true; m.userData.shared = true; scene.add(m); objs.push(m);
+  // Colored top plates give cover, pillars, stairs and walls a finished edge across every arena.
+  if (h >= 2 && w >= 2.5 && d >= 2.5 && w <= 32 && d <= 32) {
+    const edge = new THREE.Mesh(boxGeo, mat(edgeColor(col)));
+    edge.scale.set(w * .88, .08, d * .88); edge.position.set(cx, y0 + h + .04, cz);
+    edge.castShadow = true; edge.receiveShadow = true; edge.userData.shared = true; scene.add(edge); objs.push(edge);
+  }
 }
 // Stairs rise from (x,z) in direction (dx,dz); step height sh keeps them walkable (auto-step <= 0.5).
 function stairs(x, z, dx, dz, n, width, len, sh, col) {
@@ -59,7 +69,21 @@ function freeSpot(x, z, half, margin) {
   return [x, z];
 }
 
-const WEAPON_LIST = [3, 2, 5, 1, 0, 6, 7, 8, 9, 0, 2, 3, 5, 4, 1, 6, 7, 8, 9]; // includes the three new weapons
+// Small illuminated route pads give every arena a finished, easy-to-read perimeter.
+function routePads(half, accent, offset = 0) {
+  for (let i = 0; i < 8; i++) {
+    const a = offset + i * Math.PI / 4, x = Math.cos(a) * half * .7, z = Math.sin(a) * half * .7;
+    if (boxes.some(b => x + 1.45 > b.x0 && x - 1.45 < b.x1 && z + 1.45 > b.z0 && z - 1.45 < b.z1)) continue;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.45, .12, 12), mat(0x202b35));
+    base.position.set(x, .06, z); base.receiveShadow = true; base.castShadow = true; base.userData.shared = true; scene.add(base); objs.push(base);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.02, .055, 6, 20), mat(accent));
+    ring.rotation.x = Math.PI / 2; ring.position.set(x, .14, z); ring.userData.shared = true; scene.add(ring); objs.push(ring);
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(.18, .24, .045, 8), mat(accent));
+    core.position.set(x, .15, z); core.userData.shared = true; scene.add(core); objs.push(core);
+  }
+}
+
+const WEAPON_LIST = [3, 2, 5, 1, 0, 6, 7, 8, 9, 10, 11, 12, 0, 2, 3, 5, 4, 1, 6, 7, 8, 9];
 
 export function loadMap(id) {
   clear();
@@ -73,6 +97,7 @@ export function loadMap(id) {
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(cfg.half * 2, cfg.half * 2), new THREE.MeshLambertMaterial({ color: cfg.floor }));
   fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl); objs.push(fl);
   const g = new THREE.GridHelper(cfg.half * 2, cfg.half, cfg.grid[0], cfg.grid[1]); g.position.y = .02; scene.add(g); objs.push(g);
+  routePads(cfg.half, cfg.grid[0], (def.seed % 8) * Math.PI / 64);
 
   for (const s of cfg.spawns) SPAWNS.push(freeSpot(s[0], s[1], cfg.half, 1.2));
   for (const s of (cfg.chestSpots || ringFallback(cfg.half * .55, 6))) { const p=freeSpot(s.x,s.z,cfg.half,1.2); CHEST_SPOTS.push({x:p[0],z:p[1]}); }

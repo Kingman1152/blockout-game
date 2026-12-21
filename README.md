@@ -25,9 +25,10 @@ The Pages site starts at [`index.html`](index.html), which opens [`blockout/Bloc
 
 ## Game features
 
--25 selectable maps to play with friends 
+- 15 selectable arenas with distinct layouts and map details
 - Free-for-all and team deathmatch, with offline bots and online rooms
-- Five weapon slots, drops, chests, shield and health boosters
+- 13 weapon types, five carry slots, drops, chests, shield and health boosters
+- Detailed weapon pickups and upgraded player armor models
 - Startup splash shows version 1.2 and the player name
 - 100 shield and 100 health; shield absorbs damage first
 - Relaxed, Easy, Standard, Hard and Expert bot difficulty

@@ -14,7 +14,12 @@ export const pk = [], chests = [];
 const beamGeo = new THREE.CylinderGeometry(.35, .35, 3, 10, 1, true);
 function putPickup(p,i){while(pk.length<=i)pk.push(null);pk[i]=p;return p;}
 function weaponPickup(x,z,w,i,kind='weapon') {
-  const def=W[w], g=new THREE.Group(), b=buildWeapon(w); b.scale.setScalar(kind==='weapon'?1.5:1.15); b.position.y=1; g.add(b);
+  const def=W[w], g=new THREE.Group();
+  const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.58,.68,.16,10),new THREE.MeshLambertMaterial({color:0x26313b}));
+  plinth.position.y=.1; plinth.userData.own=true; plinth.castShadow=true; plinth.receiveShadow=true; g.add(plinth);
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,6,16),new THREE.MeshBasicMaterial({color:def.c}));
+  halo.rotation.x=Math.PI/2;halo.position.y=.2;halo.userData.own=true;g.add(halo);
+  const b=buildWeapon(w);b.scale.setScalar(kind==='weapon'?1.5:1.15);b.position.y=1;g.add(b);
   const beam=new THREE.Mesh(beamGeo,new THREE.MeshBasicMaterial({color:def.c,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide,fog:false}));
   beam.position.y=1.5; beam.userData.own=true; g.add(beam); g.position.set(x,0,z); scene.add(g);
   const p={x,z,w,mesh:g,box:b,on:true,t:0,i,kind}; return putPickup(p,i);
@@ -68,7 +73,7 @@ export function openChest(i,remote=false,loot=null,actor=null,weapon=null,pickup
   if(!remote){const P=S.P;
     const pi=pk.length;
     if(kind==='shield'||kind==='health'){boosterPickup(c.x+1.5,c.z,kind,pi);}
-    else {weapon=[0,1,2,3,5,6,7,8,9][(Math.random()*9)|0];weaponPickup(c.x+1.5,c.z,weapon,pi,'drop');feed('Chest: '+W[weapon].n);}
+    else {weapon=[0,1,2,3,5,6,7,8,9,10,11,12][(Math.random()*12)|0];weaponPickup(c.x+1.5,c.z,weapon,pi,'drop');feed('Chest: '+W[weapon].n);}
     send('o',{i,loot:kind,actor:S.P?.id,w:weapon,pi});
   } else {
     const pi=pickupIndex??pk.length;

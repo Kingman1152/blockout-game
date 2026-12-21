@@ -12,10 +12,10 @@ const lensMat = new THREE.MeshBasicMaterial({ color: 0x66ccff, fog: false });
 const DARK = 0x23262b, MID = 0x3b4047, LIGHT = 0x585f6a, WOOD = 0x6b4a2b, SKIN = 0xe0b090, SLEEVE = 0x3c4a3a;
 
 // per-weapon layout (index = weapon id): z of left-hand foregrip, right-hand grip, muzzle tip, muzzle height
-export const FORE = [-.3, -.25, -.2, -.35, -.04, -.3, -.3, -.28, -.25, -.04];
-export const GRIP = [.08, .1, .07, .05, .03, .08, 0, .08, .07, .03];
-export const MUZZLE = [-.72, -.99, -.42, -.73, -.17, -.72, -.63, -.7, -.68, -.22];
-const MY = [.02, .02, .02, .03, .035, .03, .03, .02, .02, .035];
+export const FORE = [-.3, -.25, -.2, -.35, -.04, -.3, -.3, -.28, -.25, -.04, -.32, -.24, -.34];
+export const GRIP = [.08, .1, .07, .05, .03, .08, 0, .08, .07, .03, .1, .08, .05];
+export const MUZZLE = [-.72, -.99, -.42, -.73, -.17, -.72, -.63, -.7, -.68, -.22, -.94, -.64, -.78];
+const MY = [.02, .02, .02, .03, .035, .03, .03, .02, .02, .035, .025, .03, .025];
 
 const bx = (g, w, h, d, x, y, z, col, rx = 0) => { const m = new THREE.Mesh(boxGeo, M(col)); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true; g.add(m); return m; };
 const cy = (g, r, len, x, y, z, col) => { const m = new THREE.Mesh(cylGeo, M(col)); m.scale.set(r * 2, len, r * 2); m.position.set(x, y, z); m.rotation.x = Math.PI / 2; m.castShadow = true; g.add(m); return m; };
@@ -86,10 +86,30 @@ export function buildWeapon(wi, opt = {}) {
       bx(g,.06,.09,.23,0,.03,-.04,MID); cy(g,.027,.26,0,.03,-.25,DARK); cy(g,.033,.05,0,.03,-.4,LIGHT);
       bx(g,.075,.07,.18,0,.02,-.2,A); bx(g,.06,.16,.08,0,-.08,.08,DARK,.2); bx(g,.05,.12,.07,0,-.005,.13,MID);
       bx(g,.012,.02,.1,0,.085,-.12,LIGHT); break;
+    case 10: // marksman carbine: long precision barrel, adjustable stock and raised optic
+      bx(g,.065,.11,.38,0,.02,.08,MID); bx(g,.06,.09,.35,0,.015,-.30,DARK);
+      cy(g,.018,.62,0,.025,-.72,MID); cy(g,.027,.075,0,.025,-1.04,LIGHT);
+      bx(g,.07,.13,.38,0,-.005,.37,DARK); bx(g,.085,.055,.16,0,.075,.43,A);
+      bx(g,.04,.11,.07,0,-.1,.12,DARK,.2); bx(g,.11,.035,.2,0,-.09,.48,MID);
+      cy(g,.033,.24,0,.13,-.16,DARK); cy(g,.04,.055,0,.13,-.32,LIGHT); cy(g,.035,.05,0,.13,.01,LIGHT);
+      cy(g,.029,.006,0,.13,-.35,0x83ddff).material=lensMat;
+      for(let i=0;i<4;i++)bx(g,.09,.012,.024,0,.085,-.38-i*.05,LIGHT);break;
+    case 11: // arc repeater: forked emitter and glowing capacitor cells
+      bx(g,.08,.13,.34,0,.015,-.04,DARK); bx(g,.085,.10,.25,0,.02,-.29,MID);
+      bx(g,.02,.09,.34,-.075,.055,-.46,A); bx(g,.02,.09,.34,.075,.055,-.46,A);
+      cy(g,.04,.23,0,.015,-.59,0x43f0dc); cy(g,.026,.18,0,.015,-.78,LIGHT);
+      bx(g,.08,.14,.22,0,-.1,.27,MID); bx(g,.05,.12,.08,0,-.08,.07,DARK,.2);
+      for(let i=0;i<4;i++){bx(g,.035,.055,.06,0,.03,-.26+i*.105,0x43f0dc);bx(g,.095,.012,.035,0,.09,-.26+i*.105,LIGHT);}break;
+    case 12: // scatter cannon: twin heavy barrels and side shell drum
+      bx(g,.085,.12,.32,0,.015,.02,DARK); cy(g,.023,.62,-.035,.035,-.42,MID); cy(g,.023,.62,.035,.035,-.42,MID);
+      cy(g,.031,.08,-.035,.035,-.75,LIGHT); cy(g,.031,.08,.035,.035,-.75,LIGHT);
+      bx(g,.105,.08,.22,0,-.01,-.38,WOOD); bx(g,.06,.14,.34,0,-.01,.34,WOOD,.08);
+      cy(g,.075,.16,.09,-.035,-.18,A); cy(g,.083,.035,.09,-.035,-.27,LIGHT);
+      for(let i=0;i<5;i++)bx(g,.025,.035,.045,.09,-.035,-.13+i*.065,0xffc66b);break;
   }
   // Shared finish details: top rail, receiver plates, fasteners and a textured grip.
   // These stay within the existing weapon silhouette and make each model read cleanly at play distance.
-  const longGun = wi !== 4 && wi !== 9 && wi !== 6;
+  const longGun = wi !== 4 && wi !== 9 && wi !== 6 && wi !== 11;
   if (longGun) {
     bx(g, .025, .018, .28, 0, .095, -.17, DARK); // accessory rail
     for (let i = 0; i < 5; i++) bx(g, .032, .009, .018, 0, .107, -.28 + i * .045, LIGHT);
@@ -113,7 +133,7 @@ export function buildWeapon(wi, opt = {}) {
   } else if (wi === 0 || wi === 7 || wi === 8) { // compact optic for rifle family
     bx(g, .045, .025, .075, 0, .112, -.12, MID);
     bx(g, .028, .022, .038, 0, .135, -.12, wi === 8 ? 0x63e6d1 : 0x78caff);
-  } else if (wi === 3 || wi === 5) { // heat shield and side vent details
+  } else if (wi === 3 || wi === 5 || wi === 12) { // heat shield and side vent details
     for (let i = 0; i < 3; i++) bx(g, .012, .018, .055, .039, .025, -.18 - i * .07, DARK);
   }
   if (wi !== 6) {
