@@ -28,6 +28,7 @@ The Pages site starts at [`index.html`](index.html), which opens [`blockout/Bloc
 -25 selectable maps to play with friends 
 - Free-for-all and team deathmatch, with offline bots and online rooms
 - Five weapon slots, drops, chests, shield and health boosters
+- Startup splash shows version 1.2 and the player name
 - 100 shield and 100 health; shield absorbs damage first
 - Relaxed, Easy, Standard, Hard and Expert bot difficulty
 

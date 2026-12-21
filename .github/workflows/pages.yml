@@ -30,5 +30,8 @@ jobs:
         with:
           path: .
       - name: Deploy site
+        uses: actions/deploy-pages@v4
         id: deployment
+      - name: Retry deployment if GitHub artifact lookup is delayed
+        if: failure() && steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
