@@ -67,3 +67,13 @@ table{border-collapse:collapse;min-width:min(520px,92vw);background:#10141bee}td
 
 input.code{width:170px;text-transform:uppercase;text-align:center;font:inherit;font-weight:800;letter-spacing:3px;background:#16202e;color:#fff;border:1px solid #3c5272;border-radius:8px;padding:12px;user-select:text;-webkit-user-select:text;touch-action:auto}
 button:disabled{opacity:.5;cursor:progress}
+#watchBar{position:absolute;top:48px;right:12px;display:flex;align-items:center;justify-content:center;gap:6px;max-width:calc(100vw - 24px);padding:6px;background:#101923dd;border:1px solid #ffffff30;border-radius:10px;pointer-events:auto}
+#watchBar button{padding:7px 10px;font-size:12px}
+#watchName{min-width:130px;text-align:center;font-size:12px;font-weight:900;letter-spacing:1px;text-shadow:0 1px 4px #000}
+#chat{position:absolute;left:12px;top:56px;width:min(330px,calc(100vw - 24px));height:176px;display:flex;flex-direction:column;gap:5px;padding:8px;background:#101923d9;border:1px solid #ffffff2b;border-radius:10px;pointer-events:auto;text-align:left}
+.chat-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:1px}.chat-head span{font-size:10px;opacity:.65;letter-spacing:0}
+#chatLog{flex:1;overflow:auto;overscroll-behavior:contain;font-size:12px;line-height:1.4;text-shadow:0 1px 3px #000;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+#chatLog>div{overflow-wrap:anywhere}.chat-name{color:#82c3ff}#chatForm{display:flex;gap:5px;pointer-events:auto}
+#chatInput{flex:1;min-width:0;padding:7px 9px;border:1px solid #3c5272;border-radius:6px;background:#0c121b;color:#fff;font:inherit;font-size:12px;user-select:text;-webkit-user-select:text;touch-action:auto}
+#chatForm button{padding:6px 9px;font-size:10px}
+@media(max-width:600px){#watchBar{top:48px;left:10px;right:10px;max-width:none;flex-wrap:wrap}#watchName{flex:1 1 100%;order:-1}#chat{top:108px;width:min(330px,calc(100vw - 20px));left:10px;height:150px}}

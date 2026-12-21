@@ -6,8 +6,8 @@ import { world } from './Map.js';
 import { $ } from './utils.js';
 import { audio, vol } from './AudioManager.js';
 import { switchW } from './Combat.js';
-import { startMatch, toMenu, setPause, createRoom, joinRoom, respawnPlayer } from './Game.js';
-import { net } from '../network/NetworkManager.js';
+import { startMatch, toMenu, setPause, createRoom, joinRoom, spectateRoom, cycleSpectator, respawnPlayer } from './Game.js';
+import { net, sendChat } from '../network/NetworkManager.js';
 
 export function toast(m, col = '#c33', ms = 4500) {
   const d = document.createElement('div'); d.textContent = m;
@@ -41,7 +41,28 @@ export function fillTable(t, list) {
     list.map((e, i) => `<tr class="${e === S.P ? 'me' : ''}"><td>${i + 1}</td><td${col(e)}>${esc(e.name)}</td><td>${e.kills}</td><td>${e.deaths}</td></tr>`).join('');
 }
 
+export function chatMessage(m) {
+  if (!m || typeof m.t !== 'string') return;
+  const log = $('#chatLog'); if (!log) return;
+  const row = document.createElement('div'), name = document.createElement('b'), msg = document.createElement('span');
+  name.className = 'chat-name'; name.textContent = String(m.n || 'Player').slice(0, 12) + ': ';
+  msg.className = 'chat-text'; msg.textContent = m.t.slice(0, 140);
+  row.append(name, msg); log.appendChild(row);
+  while (log.children.length > 30) log.firstElementChild.remove();
+  log.scrollTop = log.scrollHeight;
+}
+
 export function updateHUD(dt) {
+  if (S.spectator) {
+    $('#bl').classList.add('hide'); $('#br').classList.add('hide'); $('#score').classList.add('hide');
+    $('#cross').style.display = 'none'; $('#scope').style.display = 'none';
+    $('#time').textContent = net.on ? `${S.ents.filter(e => e.alive).length} LIVE` : 'CONNECTING…';
+    $('#mode').textContent = `SPECTATING ROOM ${S.room} · ${world.name}`;
+    $('#sb').classList.toggle('hide', !S.sbOn);
+    if (S.sbOn) fillTable($('#sbt'), [...S.ents].sort((x, y) => y.kills - x.kills || x.deaths - y.deaths));
+    return;
+  }
+  $('#bl').classList.remove('hide'); $('#br').classList.remove('hide'); $('#score').classList.remove('hide');
   const p = S.P, w = W[p.wi], a = p.ammo[p.wi];
   $('#hpn').textContent = Math.max(0, Math.ceil(p.hp)); $('#hpf').style.width = Math.max(0, p.hp / p.mhp * 100) + '%';
   $('#shn').textContent=Math.max(0,Math.ceil(p.shield));$('#shf').style.width=Math.max(0,p.shield/p.maxShield*100)+'%';
@@ -84,13 +105,14 @@ export function initMenu() {
   document.querySelectorAll('.cls').forEach(b => b.addEventListener('click', () => { S.cfg.cls = b.dataset.c; saveCfg(); sel(); })); sel();
 
   const busy = async fn => { // disable the room buttons while the server is being asked
-    const bs = ['#create', '#join', '#play'].map(s => $(s)); bs.forEach(b => b.disabled = true);
+    const bs = ['#create', '#join', '#spectate', '#play'].map(s => $(s)); bs.forEach(b => b.disabled = true);
     const old = document.body.style.cursor; document.body.style.cursor = 'progress';
     try { audio(); vol(); await fn(); } finally { bs.forEach(b => b.disabled = false); document.body.style.cursor = old; }
   };
   $('#play').addEventListener('click', () => busy(() => startMatch({ online: false })));
   $('#create').addEventListener('click', () => busy(() => createRoom($('#sRoom').value)));
   $('#join').addEventListener('click', () => busy(() => joinRoom($('#sRoom').value)));
+  $('#spectate').addEventListener('click', () => busy(() => spectateRoom($('#sRoom').value)));
   $('#sRoom').addEventListener('keydown', e => { if (e.key === 'Enter') $('#join').click(); });
   $('#copyCode').addEventListener('click', () => {
     const msg = () => toast('Room code: ' + S.room, '#2a7a4a');
@@ -100,6 +122,14 @@ export function initMenu() {
   $('#tomenu').addEventListener('click', toMenu);
   $('#resume').addEventListener('click', () => setPause(false));
   $('#leave').addEventListener('click', toMenu);
+  $('#watchPrev').addEventListener('click', () => cycleSpectator(-1));
+  $('#watchNext').addEventListener('click', () => cycleSpectator(1));
+  $('#watchLeave').addEventListener('click', toMenu);
+  $('#watchJoin').addEventListener('click', () => startMatch({ online: true, room: S.room, map: S.mapId, mode: S.mode, bots: S.botFill, diff: S.cfg.diff }));
+  const chatInput = $('#chatInput');
+  chatInput.addEventListener('focus', () => { S.chatTyping = true; });
+  chatInput.addEventListener('blur', () => { S.chatTyping = false; });
+  $('#chatForm').addEventListener('submit', e => { e.preventDefault(); if (sendChat(chatInput.value)) chatInput.value = ''; });
   const respawn = $('#respawnNow');
   respawn.addEventListener('click', respawnPlayer);
   respawn.addEventListener('pointerdown', e => { e.preventDefault(); respawnPlayer(); });

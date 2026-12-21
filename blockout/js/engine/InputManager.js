@@ -5,7 +5,7 @@ import { W } from './Weapons.js';
 import { $ } from './utils.js';
 import { audio } from './AudioManager.js';
 import { startReload, switchW, cycleW } from './Combat.js';
-import { setPause, respawnPlayer } from './Game.js';
+import { setPause, respawnPlayer, cycleSpectator } from './Game.js';
 import { toggleFS } from './UI.js';
 import { dropWeapon, interactChest } from './Pickups.js';
 
@@ -33,7 +33,17 @@ export function initInput() {
   addEventListener('keydown', e => {
     if (S.state !== 'play') return;
     if (GAMEKEYS.test(e.code)) e.preventDefault();
+    if (S.chatTyping) {
+      if (e.code === 'Escape') { e.preventDefault(); $('#chatInput').blur(); }
+      return;
+    }
+    if (S.online && !S.paused && (e.code === 'KeyT' || e.code === 'Enter')) { e.preventDefault(); $('#chatInput').focus(); return; }
     if (e.code === 'Tab') { S.sbOn = true; return; }
+    if (S.spectator) {
+      if (e.code === 'BracketLeft') cycleSpectator(-1);
+      if (e.code === 'BracketRight') cycleSpectator(1);
+      return;
+    }
     if (!S.P?.alive) { if (e.code === 'Enter' || e.code === 'Space') respawnPlayer(); return; }
     if (e.code === 'Escape') { if (document.pointerLockElement !== cv) setPause(!S.paused); return; }
     if (S.paused) return;
@@ -51,12 +61,12 @@ export function initInput() {
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; S.sbOn = false; });
 
   addEventListener('mousemove', e => {
-    if (S.state !== 'play' || S.paused || (document.pointerLockElement !== cv && !S.lockFailed) || !S.P.alive) return;
+    if (S.state !== 'play' || S.paused || S.chatTyping || (document.pointerLockElement !== cv && !S.lockFailed) || !S.P.alive) return;
     const P = S.P, s = .0022 * S.cfg.sens * (S.ads ? W[P.wi].zoom > 2 ? .35 : .7 : 1);
     P.yaw -= e.movementX * s; P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch - e.movementY * s));
   });
   addEventListener('mousedown', e => {
-    if (S.state !== 'play' || S.paused || e.target.closest('#wbar')) return;
+    if (S.state !== 'play' || S.paused || e.target.closest('#wbar, #chat, #watchBar')) return;
     try { cv.focus(); } catch {}
     if (document.pointerLockElement !== cv && !S.lockFailed) { try { const r = cv.requestPointerLock?.(); r?.catch?.(() => { S.lockFailed = true; }); } catch { S.lockFailed = true; } }
     audio();
@@ -64,10 +74,10 @@ export function initInput() {
   });
   addEventListener('mouseup', e => { if (e.button === 0) { S.fireHeld = false; S.P && (S.P.trig = false); } if (e.button === 2) S.ads = false; });
   addEventListener('contextmenu', e => e.preventDefault());
-  addEventListener('wheel', e => { if (S.state === 'play' && !S.paused && S.P.alive) cycleW(e.deltaY > 0 ? 1 : -1); }, { passive: true });
+  addEventListener('wheel', e => { if (S.state === 'play' && !S.paused && !e.target.closest('#chat, #watchBar') && S.P.alive) cycleW(e.deltaY > 0 ? 1 : -1); }, { passive: true });
   document.addEventListener('pointerlockerror', () => { S.lockFailed = true; });
   document.addEventListener('pointerlockchange', () => {
-    if (!S.touch && S.state === 'play' && document.pointerLockElement !== cv && !S.paused && !S.lockFailed) setPause(true);
+    if (!S.touch && S.state === 'play' && document.pointerLockElement !== cv && !S.paused && !S.lockFailed && !S.chatTyping) setPause(true);
   });
 
   // ---- touch controls ----

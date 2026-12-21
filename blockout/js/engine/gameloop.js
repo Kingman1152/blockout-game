@@ -7,7 +7,7 @@ import { updFx } from './FX.js';
 import { sim } from './Game.js';
 import { updateHUD } from './UI.js';
 import { setHeldWeapon } from './CharacterModel.js';
-import { netTick } from '../network/NetworkManager.js';
+import { net, netTick } from '../network/NetworkManager.js';
 import { rayWorld } from './Collision.js';
 
 const clock = new THREE.Clock();
@@ -37,7 +37,14 @@ function frame() {
   const P = S.P;
   if (P && S.state === 'play') {
     const w = W[P.wi], fov = S.cfg.fov;
-    const followed = !P.alive && (S.spectateTarget || (S.spectateId && (S.remotes[S.spectateId] || S.nbots[S.spectateId] || S.ents.find(e => e.id === S.spectateId))));
+    let followed;
+    if (S.spectator) {
+      const live = S.ents.filter(e => e.id && e.alive && (e.remote || e.nb));
+      followed = live.find(e => e.id === S.spectateId) || live[0];
+      S.spectateId = followed?.id || null;
+      $('#watchName').textContent = followed ? `FOLLOWING ${followed.name}` : (net.on ? 'WAITING FOR PLAYERS…' : 'CONNECTING TO ROOM…');
+      $('#viewMode').textContent = 'SPECTATING · [ ] CYCLE PLAYER';
+    } else followed = !P.alive && (S.spectateTarget || (S.spectateId && (S.remotes[S.spectateId] || S.nbots[S.spectateId] || S.ents.find(e => e.id === S.spectateId))));
     const third = !!followed || (P.alive && S.cameraMode === 'third' && !S.ads);
     const tgt = !third && S.ads && P.alive ? fov / w.zoom : fov;
     cam.fov += (tgt - cam.fov) * Math.min(1, 14 * dt); cam.updateProjectionMatrix();

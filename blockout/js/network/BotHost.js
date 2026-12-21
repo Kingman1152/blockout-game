@@ -15,6 +15,7 @@ const MAXB = 11;
 let sendT = 0, manageT = 0;
 
 export function isHost() {
+  if (S.spectator) return false;
   let low = net.id; for (const id in S.remotes) if (id < low) low = id;
   return low === net.id;
 }

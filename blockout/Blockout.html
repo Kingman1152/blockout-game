@@ -50,9 +50,9 @@
     <label>Volume</label><input id="sVol" type="range" min="0" max="100"><span id="vVol"></span>
   </div>
   <div class="row"><button class="p" id="create">CREATE ROOM</button><button id="play">PLAY OFFLINE</button></div>
-  <div class="row"><input id="sRoom" class="code" type="text" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters"><button class="p" id="join">JOIN ROOM</button></div>
+  <div class="row"><input id="sRoom" class="code" type="text" maxlength="6" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters"><button class="p" id="join">JOIN ROOM</button><button id="spectate">WATCH LIVE</button></div>
   <div class="row"><button id="fsb">FULLSCREEN</button></div>
-  <p style="font-size:12px;opacity:.7;max-width:560px"><b>Create</b> uses the selected mode, map and bot settings. Join with a room code to use the host's setup. Explore for weapons and chests.<br>WASD/arrows move · Space jump · Shift sprint · Mouse aim/fire · Right-click aim · V switch camera · R reload · 1–5 weapon slots · E open chest · G drop weapon · Tab scoreboard · Esc pause. Mobile: left stick move, drag right side to look; use VIEW to change camera.</p>
+  <p style="font-size:12px;opacity:.7;max-width:560px"><b>Create</b> uses the selected mode, map and bot settings. Join or watch with a room code to use the host's setup. Online chat: press T or Enter. Spectators can cycle players with [ and ]. Explore for weapons and chests.<br>WASD/arrows move · Space jump · Shift sprint · Mouse aim/fire · Right-click aim · V switch camera · R reload · 1–5 weapon slots · E open chest · G drop weapon · Tab scoreboard · Esc pause. Mobile: left stick move, drag right side to look; use VIEW to change camera.</p>
 </div>
 
 <div id="hud" class="hide">
@@ -60,6 +60,8 @@
   <div id="score"></div>
   <div id="top"><span id="time">3:00</span><small id="mode">FREE FOR ALL</small></div>
   <div id="viewMode">FIRST PERSON · V</div>
+  <div id="watchBar" class="hide"><button id="watchPrev" aria-label="Previous player">‹</button><div id="watchName">WAITING FOR PLAYERS…</div><button id="watchNext" aria-label="Next player">›</button><button id="watchJoin">JOIN MATCH</button><button id="watchLeave">LEAVE</button></div>
+  <section id="chat" class="hide" aria-label="Room chat"><div class="chat-head"><b>ROOM CHAT</b><span>T to type</span></div><div id="chatLog" aria-live="polite"></div><form id="chatForm"><input id="chatInput" type="text" maxlength="140" autocomplete="off" placeholder="Message room…" aria-label="Message room"><button type="submit">SEND</button></form></section>
   <div id="feed"></div>
   <div id="cross"></div><div id="hm" aria-hidden="true"></div>
   <div id="bl"><div>HEALTH <span id="hpn">100</span></div><div id="hpb"><div id="hpf"></div></div><div class="shlabel">SHIELD <span id="shn">100</span> <small>absorbs damage first</small></div><div id="shb"><div id="shf"></div></div></div>

@@ -21,12 +21,14 @@ The Pages site starts at [`index.html`](index.html), which opens [`blockout/Bloc
 - Move: WASD or arrow keys; jump: Space; sprint: Shift
 - Aim and fire: mouse; aim down sights: right mouse button
 - Reload: R; select weapon slots: 1–5; drop selected weapon: G
-- Open a nearby chest: E; scoreboard: Tab; pause: Esc
+- Open a nearby chest: E; room chat: T or Enter; scoreboard: Tab; pause: Esc
+- Spectate a live room with its code; cycle viewed players with [ and ]
 
 ## Game features
 
 - 15 selectable arenas with distinct layouts and map details
 - Free-for-all and team deathmatch, with offline bots and online rooms
+- Live room chat and spectator mode, with an option to join the match
 - 13 weapon types, five carry slots, drops, chests, shield and health boosters
 - Detailed weapon pickups and upgraded player armor models
 - Startup splash shows version 1.2 and the player name

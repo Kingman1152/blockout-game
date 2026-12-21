@@ -13,6 +13,8 @@ export const S = {
   state: 'menu',     // menu | play | end
   paused: false,
   online: false,
+  spectator: false,
+  chatTyping: false,
   mode: 'ffa',       // ffa | tdm
   matchT: 180,
   respT: 0,

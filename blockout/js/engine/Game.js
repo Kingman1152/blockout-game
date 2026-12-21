@@ -18,31 +18,38 @@ import { net, netStart, netStop, sendState, probeRoom } from '../network/Network
 // opts: { online, room, map, mode, bots } - a joined room's settings override the menu ones for this match only
 export function startMatch(opts = {}) {
   netStop();
+  if (S.P?.mesh && !S.ents.includes(S.P)) scene.remove(S.P.mesh);
   for (const e of S.ents) if (e.mesh) scene.remove(e.mesh);
   S.ents.length = 0; S.remotes = {};
-  const cfg = S.cfg; S.online = !!opts.online; S.room = opts.room || '';
+  const cfg = S.cfg; S.online = !!opts.online; S.spectator = !!opts.spectator; S.chatTyping = false; S.room = opts.room || '';
   if (opts.diff != null) cfg.diff = +opts.diff;
   S.mode = (opts.mode || cfg.mode) === 'tdm' ? 'tdm' : 'ffa'; S.mapId = opts.map || cfg.map; S.botFill = opts.bots ?? cfg.bots;
   loadMap(S.mapId); initPickups();
   $('#roomInfo').textContent = S.online ? 'Room code: ' + S.room : 'Offline match'; $('#copyCode').classList.toggle('hide', !S.online);
   const P = S.P = mkEnt(S.online ? ((cfg.name || 'Player').trim() || 'Player') : 'YOU', false, 0);
   P.pitchKick = 0; P.kick = 0; P.id = net.id;
-  if (!S.online) for (let i = 0; i < S.botFill; i++) { const b = mkEnt('Bot ' + (i + 1), true, i); b.wi = BOTW[i % BOTW.length]; }
-  if (S.mode === 'tdm') { // teams: 0 = BLUE, 1 = RED
-    P.team = S.online ? (Math.random() < .5 ? 0 : 1) : 0;
-    S.ents.forEach((e, i) => { if (e.bot) e.team = i % 2; });
-    for (const e of S.ents) refreshLook(e);
+  if (S.spectator) {
+    S.ents.length = 0; P.alive = false; P.team = -1; P.mesh.visible = false;
+  } else {
+    if (!S.online) for (let i = 0; i < S.botFill; i++) { const b = mkEnt('Bot ' + (i + 1), true, i); b.wi = BOTW[i % BOTW.length]; }
+    if (S.mode === 'tdm') { // teams: 0 = BLUE, 1 = RED
+      P.team = S.online ? (Math.random() < .5 ? 0 : 1) : 0;
+      S.ents.forEach((e, i) => { if (e.bot) e.team = i % 2; });
+      for (const e of S.ents) refreshLook(e);
+    }
+    for (const e of S.ents) spawn(e);
   }
-  for (const e of S.ents) spawn(e);
   P.yaw = Math.atan2(P.x, P.z); buildVM(); buildWbar();
   S.matchT = S.online ? 1e9 : GAME.MATCH_TIME; S.state = 'play'; S.paused = false; S.fireHeld = false; S.ads = false; S.respT = 0; S.respawnQueued = false; S.spectateId = null; S.spectateTarget = null;
-  for (const k in S.keys) S.keys[k] = false; $('#feed').innerHTML = '';
+  for (const k in S.keys) S.keys[k] = false; $('#feed').innerHTML = ''; $('#chatLog').innerHTML = '';
   for (const id of ['menu', 'end', 'pause', 'sb']) $('#' + id).classList.add('hide');
   $('#resp').classList.add('hide'); $('#hud').classList.remove('hide');
-  $('#touch').classList.toggle('hide', !S.touch); if (S.touch) placeJB();
+  $('#watchBar').classList.toggle('hide', !S.spectator); $('#chat').classList.toggle('hide', !S.online);
+  $('#watchName').textContent = 'Waiting for players…';
+  $('#touch').classList.toggle('hide', !S.touch || S.spectator); if (S.touch) placeJB();
   S.lockFailed = false; try { window.focus(); canvas.focus(); } catch {}
-  if (!S.touch) { try { canvas.requestPointerLock?.()?.catch?.(() => { S.lockFailed = true; }); } catch { S.lockFailed = true; } }
-  if (S.touch && !document.fullscreenElement && !document.webkitFullscreenElement) toggleFS(true);
+  if (!S.touch && !S.spectator) { try { canvas.requestPointerLock?.()?.catch?.(() => { S.lockFailed = true; }); } catch { S.lockFailed = true; } }
+  if (S.touch && !S.spectator && !document.fullscreenElement && !document.webkitFullscreenElement) toggleFS(true);
   if (S.online) netStart();
 }
 
@@ -65,7 +72,7 @@ export function setPause(v) {
 
 export function respawnPlayer() {
   const p = S.P;
-  if (!p || p.alive || S.state !== 'play') return;
+  if (!p || p.alive || S.spectator || S.state !== 'play') return;
   if (S.respT > 0) { S.respawnQueued = true; $('#respawnNow').textContent = 'RESPAWN QUEUED'; return; }
   spawn(p); S.spectateId = null; S.spectateTarget = null;
   S.respawnQueued = false;
@@ -74,9 +81,17 @@ export function respawnPlayer() {
 }
 
 export function toMenu() {
-  netStop(); S.state = 'menu'; S.paused = false; document.exitPointerLock?.();
+  netStop(); S.state = 'menu'; S.paused = false; S.spectator = false; S.chatTyping = false; document.exitPointerLock?.();
   for (const id of ['end', 'pause', 'hud', 'touch']) $('#' + id).classList.add('hide');
   $('#menu').classList.remove('hide');
+}
+
+export function cycleSpectator(step = 1) {
+  if (!S.spectator) return;
+  const live = S.ents.filter(e => e.id && e.alive && (e.remote || e.nb));
+  if (!live.length) { S.spectateId = null; return; }
+  const i = live.findIndex(e => e.id === S.spectateId);
+  S.spectateId = live[i < 0 ? 0 : (i + step + live.length) % live.length].id;
 }
 
 export function sim(dt) {
@@ -113,6 +128,7 @@ export function sim(dt) {
     if (!S.fireHeld) P.trig = false;
   }
   updatePickups(dt);
+  if (S.spectator) return;
   if (!P.alive) {
     S.respT = Math.max(0, S.respT - dt);
     const left = Math.ceil(S.respT), b = $('#respawnNow');
@@ -158,4 +174,15 @@ export async function joinRoom(raw) {
   // match uses that same channel, so let the join proceed after a negative probe.
   if (!r.exists) toast(`Connecting to room ${code}…`, '#d69a36', 5000);
   startMatch({ online: true, room: code, map: set.map || 'blockout', mode: set.mode || 'ffa', bots: set.bots ?? S.cfg.bots, diff:set.diff ?? S.cfg.diff });
+}
+
+export async function spectateRoom(raw) {
+  const code = (raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length < 3) { toast('Enter a live room code first'); return; }
+  const r = await probeRoom(code);
+  if (r.error) { toast('Could not reach the multiplayer server: ' + r.error, '#c33', 9000); return; }
+  if (!r.exists) { toast(`Room "${code}" is not live right now`); return; }
+  const set = r.set || {};
+  startMatch({ online: true, spectator: true, room: code, map: set.map || 'blockout', mode: set.mode || 'ffa', bots: set.bots ?? S.cfg.bots, diff: set.diff ?? S.cfg.diff });
+  toast('Spectating room ' + code, '#2a7a4a', 5000);
 }

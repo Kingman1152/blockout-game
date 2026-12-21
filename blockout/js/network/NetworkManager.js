@@ -14,10 +14,10 @@ import { botTick, applyBotList } from './BotHost.js';
 import { tracer, boom, feed } from '../engine/FX.js';
 import { gunSnd } from '../engine/AudioManager.js';
 import { hurt } from '../engine/Combat.js';
-import { toast } from '../engine/UI.js';
+import { chatMessage, toast } from '../engine/UI.js';
 
 export const net = { on: false, ch: null, id: Math.random().toString(36).slice(2, 10), gen: 0, ready: false, t0: 0 };
-let supa = null, netT = 0, settingsTimer = null;
+let supa = null, netT = 0, settingsTimer = null, lastChatAt = 0;
 
 function roomSettings() { return { map: S.mapId, mode: S.mode, bots: S.botFill, diff: S.cfg.diff }; }
 
@@ -26,13 +26,23 @@ export function send(ev, p) {
 }
 
 export function sendState() {
-  const P = S.P; if (!P) return;
+  const P = S.P; if (!P || S.spectator) return;
   send('s', { id: net.id, n: P.name, x: r2(P.x), y: r2(P.y), z: r2(P.z), yaw: r2(P.yaw), pi: r2(P.pitch), w: P.wi, t: P.team, a: P.alive ? 1 : 0, k: P.kills, d: P.deaths, hp:P.hp, sh:P.shield });
+}
+
+export function sendChat(raw) {
+  if (!S.online || !net.on || !net.ch) { toast('Chat is connecting to the room'); return false; }
+  const t = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  if (!t) return false;
+  const now = performance.now(); if (now - lastChatAt < 700) return false; lastChatAt = now;
+  const m = { id: net.id, n: String(S.cfg.name || 'Player').trim().slice(0, 12) || 'Player', t };
+  send('chat', m); chatMessage(m); return true;
 }
 
 // called every frame by the game loop
 export function netTick(dt) {
   if (!S.online) return;
+  if (S.spectator) return;
   botTick(dt);
   if (!net.on) return;
   netT += dt; if (netT > GAME.NET_INTERVAL) { netT = 0; sendState(); }
@@ -153,6 +163,7 @@ export async function netStart() {
       const kb = S.nbots[m.k]; if (kb && !kb.remote) kb.kills++; // a bot I host got a kill
     });
 
+    ch.on('broadcast', { event: 'chat' }, ({ payload }) => chatMessage(payload));
     ch.on('broadcast', { event: 'b' }, ({ payload }) => applyBotList(payload));
     ch.on('broadcast', { event: 'c' }, () => {});
     ch.on('broadcast', { event: 'p' }, ({ payload: m }) => { if (m && S.state === 'play') remoteTake(m.i); });
@@ -163,18 +174,18 @@ export async function netStart() {
     net.ch = ch;
     ch.subscribe(st => {
       if (my !== net.gen) return;
-      if (st === 'SUBSCRIBED') { net.on = true; toast('Room ' + room, '#2a7a4a'); sendState();
+      if (st === 'SUBSCRIBED') { net.on = true; toast((S.spectator ? 'Spectating room ' : 'Room ') + room, '#2a7a4a'); sendState();
         const announce = () => {
           if(my!==net.gen||!net.on)return;
           ch.send({type:'broadcast',event:'c',payload:{set:roomSettings()}});
-          if(Object.keys(S.remotes).every(id=>net.id<id))ch.send({type:'broadcast',event:'l',payload:{h:net.id,...getRoomLoot()}});
+          if(!S.spectator&&Object.keys(S.remotes).every(id=>net.id<id))ch.send({type:'broadcast',event:'l',payload:{h:net.id,...getRoomLoot()}});
         };
         announce(); clearInterval(settingsTimer); settingsTimer = setInterval(announce, 1000);
-        try { ch.track({ n: S.P && S.P.name, set: roomSettings() }); } catch {}
+        try { ch.track({ n: S.cfg.name, set: roomSettings(), spectator: S.spectator }); } catch {}
         // team balance: after hearing from the room, join the smaller team
         setTimeout(() => {
           if (my !== net.gen) return; net.ready = true;
-          if (S.mode !== 'tdm' || !S.P) return;
+          if (S.spectator || S.mode !== 'tdm' || !S.P) return;
           const c = [0, 0]; for (const id in S.remotes) { const t = S.remotes[id].team; if (t === 0 || t === 1) c[t]++; }
           const nt = c[0] < c[1] ? 0 : c[1] < c[0] ? 1 : S.P.team;
           if (nt !== S.P.team) { S.P.team = nt; for (const e of S.ents) refreshLook(e); }
