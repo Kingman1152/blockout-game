@@ -30,3 +30,9 @@ The launcher starts a small local server and opens the game in its own WebView w
 - Relaxed, Easy, Standard, Hard and Expert bot difficulty
 
 The browser game files are in [`blockout/`](blockout/). Desktop launcher setup is in [`desktop_launcher.py`](desktop_launcher.py).
+
+## Run in CodeHS
+
+[`CodeHS.html`](CodeHS.html) is a single-file build with the game's CSS and JavaScript bundled into the HTML. In CodeHS, create an **HTML/JavaScript** project, open its HTML file, and paste in the full contents of `CodeHS.html`. Run it with internet access so it can load Three.js and Supabase from their CDNs. Offline bot matches work without a Supabase connection; online rooms need it.
+
+To rebuild `CodeHS.html` after changing the game, install Node.js, run `npm install --no-save esbuild`, then run `python tools/build_codehs.py`.
