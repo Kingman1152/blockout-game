@@ -45,8 +45,9 @@ export function startMatch(opts = {}) {
   for (const id of ['menu', 'end', 'pause', 'sb']) $('#' + id).classList.add('hide');
   $('#resp').classList.add('hide'); $('#resp').classList.remove('watching'); $('#hud').classList.remove('hide');
   $('#watchBar').classList.toggle('hide', !S.spectator); $('#chat').classList.toggle('hide', !S.online);
-  $('#chat').classList.toggle('chat-compact', S.touch); $('#chatToggle').textContent = S.touch ? 'CHAT' : '−';
-  $('#chatToggle').setAttribute('aria-expanded', String(!S.touch)); $('#chatToggle').setAttribute('aria-label', S.touch ? 'Open chat' : 'Collapse chat');
+  const compactChat = S.touch || matchMedia('(max-width: 600px)').matches;
+  $('#chat').classList.remove('chat-open'); $('#chat').classList.toggle('chat-compact', compactChat); $('#chatToggle').textContent = compactChat ? 'CHAT' : '−';
+  $('#chatToggle').setAttribute('aria-expanded', String(!compactChat)); $('#chatToggle').setAttribute('aria-label', compactChat ? 'Open chat' : 'Collapse chat');
   $('#watchName').textContent = 'Waiting for players…';
   $('#touch').classList.toggle('hide', !S.touch || S.spectator); if (S.touch) placeJB();
   S.lockFailed = false; try { window.focus(); canvas.focus(); } catch {}

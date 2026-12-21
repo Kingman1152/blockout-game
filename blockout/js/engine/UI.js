@@ -130,7 +130,8 @@ export function initMenu() {
   const chatInput = $('#chatInput');
   const chatBox = $('#chat'), chatToggle = $('#chatToggle');
   chatToggle.addEventListener('click', () => {
-    const compact = chatBox.classList.toggle('chat-compact');
+    const open = chatBox.classList.toggle('chat-open'), compact = !open;
+    chatBox.classList.toggle('chat-compact', compact);
     chatToggle.textContent = compact ? 'CHAT' : '−';
     chatToggle.setAttribute('aria-expanded', String(!compact));
     chatToggle.setAttribute('aria-label', compact ? 'Open chat' : 'Collapse chat');
