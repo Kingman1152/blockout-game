@@ -1,0 +1,86 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#10141b">
+<title>BLOCKOUT | Multiplayer FPS</title>
+<link rel="stylesheet" href="./style.css">
+
+<!-- Three.js and Supabase browser SDK -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+
+<div id="menu" class="scr">
+  <h1>BLOCK<b>OUT</b></h1>
+  <p style="opacity:.7;margin:4px 0 8px">You start with a pistol. Find weapons on the map Â· online or vs bots</p>
+  <div class="row" id="classes">
+    <button class="cls" data-c="triggerman">TRIGGERMAN<small>Balanced · 100 health + 100 shield</small></button>
+    <button class="cls" data-c="hunter">HUNTER<small>Sniper specialist · 100 health + 100 shield</small></button>
+    <button class="cls" data-c="runngun">RUN N GUN<small>Fast · 100 health + 100 shield</small></button>
+  </div>
+  <div class="set">
+    <label>Name</label><input id="sName" type="text" maxlength="12" autocomplete="off"><span></span>
+    <label>Game mode</label><select id="sMode"><option value="ffa">Free for all</option><option value="tdm">Team deathmatch</option></select><span></span>
+    <label>Map</label><select id="sMap"></select><span></span>
+    <label>Bots (fill lobby)</label><input id="sBots" type="range" min="0" max="11"><span id="vBots"></span>
+    <label>Bot skill</label><select id="sDiff"><option value="0.35">Relaxed</option><option value="0.65">Easy</option><option value="1">Standard</option><option value="1.35">Hard</option><option value="1.7">Expert</option></select><span></span>
+    <label>Sensitivity</label><input id="sSens" type="range" min="0.2" max="3" step="0.05"><span id="vSens"></span>
+    <label>Field of view</label><input id="sFov" type="range" min="70" max="115"><span id="vFov"></span>
+    <label>Volume</label><input id="sVol" type="range" min="0" max="100"><span id="vVol"></span>
+  </div>
+  <div class="row"><button class="p" id="create">CREATE ROOM</button><button id="play">PLAY OFFLINE</button></div>
+  <div class="row"><input id="sRoom" class="code" type="text" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters"><button class="p" id="join">JOIN ROOM</button></div>
+  <div class="row"><button id="fsb">FULLSCREEN</button></div>
+  <p style="font-size:12px;opacity:.7;max-width:560px"><b>Create</b> uses the selected mode, map and bot settings. Join with a room code to use the host's setup. Explore for weapons and chests.<br>WASD/arrows move Â· Space jump Â· Shift sprint Â· Mouse aim/fire Â· Right-click aim Â· R reload Â· 1â€“5 weapon slots Â· E open chest Â· G drop weapon Â· Tab scoreboard Â· Esc pause. Mobile: left stick move, drag right side to look.</p>
+</div>
+
+<div id="hud" class="hide">
+  <div id="vig"></div><div id="scope"></div>
+  <div id="score"></div>
+  <div id="top"><span id="time">3:00</span><small id="mode">FREE FOR ALL</small></div>
+  <div id="feed"></div>
+  <div id="cross"></div><div id="hm">âœ•</div>
+  <div id="bl"><div>HEALTH <span id="hpn">100</span></div><div id="hpb"><div id="hpf"></div></div><div class="shlabel">SHIELD <span id="shn">100</span> <small>absorbs damage first</small></div><div id="shb"><div id="shf"></div></div></div>
+  <div id="br"><div id="wbar"></div><div id="ammo">30 / 120</div><div id="wn"></div></div>
+  <div id="resp" class="hide"><div>ELIMINATED</div><div id="rc">3</div></div>
+</div>
+
+<div id="touch" class="hide">
+  <div id="zone"></div>
+  <div id="jb"><div id="jk"></div></div>
+  <div class="tb" data-a="fire" style="right:18px;bottom:90px;width:84px;height:84px;background:#f444">FIRE</div>
+  <div class="tb" data-a="ads" style="right:118px;bottom:60px">AIM</div>
+  <div class="tb" data-a="jump" style="right:20px;bottom:190px">JUMP</div>
+  <div class="tb" data-a="reload" style="right:100px;bottom:160px;width:54px;height:54px">RLD</div>
+  <div class="tb" data-a="swap" style="right:170px;bottom:120px;width:54px;height:54px">SWAP</div>
+  <div class="tb" data-a="open" style="right:190px;bottom:205px;width:54px;height:54px">OPEN</div>
+  <div class="tb" data-a="drop" style="right:255px;bottom:145px;width:54px;height:54px">DROP</div>
+  <div class="tb" data-a="sb" style="left:12px;top:56px;width:44px;height:44px">TAB</div>
+  <div class="tb" data-a="pause" style="left:12px;top:8px;width:44px;height:44px">II</div>
+</div>
+
+<div id="sb" class="hide"><table id="sbt"></table></div>
+
+<div id="pause" class="scr hide"><h1>PAUSED</h1>
+  <p id="roomInfo" style="font-size:22px;font-weight:800;letter-spacing:3px;margin:8px 0"></p>
+  <div class="row"><button id="copyCode">COPY CODE</button></div>
+  <div class="row"><button class="p" id="resume">RESUME</button><button id="fs2">FULLSCREEN</button><button id="leave">LEAVE MATCH</button></div></div>
+<div id="end" class="scr hide"><h1>MATCH <b>OVER</b></h1><h2 id="win"></h2><table id="et"></table>
+  <div class="row"><button class="p" id="again">PLAY AGAIN</button><button id="tomenu">MENU</button></div></div>
+<div id="hint" class="need">ROTATE YOUR DEVICE TO LANDSCAPE</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+// Builds / tears down the current arena from a map definition (Maps.js).
+import { THREE, scene, boxGeo } from './Engine.js';
+import { MAPS } from './Maps.js';
+
+export const boxes = [], SPAWNS = [], PICKUP_SPOTS = [], CHEST_SPOTS = [];
+export const world = { half: 50, id: 'blockout', name: 'Blockout' };
+
+let objs = [], mats = {};
+const mat = col => mats[col] || (mats[col] = new THREE.MeshLambertMaterial({ color: col }));
+
+function rng(seed) {
+  let s = seed;
+  return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+
+function clear() {
+  for (const o of objs) {
+    scene.remove(o);
+    if (o.geometry && o.geometry !== boxGeo) o.geometry.dispose();
+    if (o.material && !o.userData.shared) o.material.dispose();
+  }
+  objs = []; for (const k in mats) mats[k].dispose(); mats = {};
+  boxes.length = 0; SPAWNS.length = 0; PICKUP_SPOTS.length = 0; CHEST_SPOTS.length = 0;
+}
+
+function box(cx, cz, w, d, h, y0 = 0, col = 0x5a6b82) {
+  boxes.push({ x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: cz + d / 2, y0, y1: y0 + h });
+  const m = new THREE.Mesh(boxGeo, mat(col)); m.scale.set(w, h, d); m.position.set(cx, y0 + h / 2, cz);
+  m.userData.shared = true; scene.add(m); objs.push(m);
+}
+// Stairs rise from (x,z) in direction (dx,dz); step height sh keeps them walkable (auto-step <= 0.5).
+function stairs(x, z, dx, dz, n, width, len, sh, col) {
+  for (let i = 0; i < n; i++) {
+    const cx = x + dx * (i + .5) * len, cz = z + dz * (i + .5) * len;
+    box(cx, cz, dx ? len : width, dx ? width : len, (i + 1) * sh, 0, col);
+  }
+}
+function walls(half) {
+  box(0, -half - 1, half * 2 + 4, 2, 12, 0, 0x45566b); box(0, half + 1, half * 2 + 4, 2, 12, 0, 0x45566b);
+  box(-half - 1, 0, 2, half * 2, 12, 0, 0x45566b); box(half + 1, 0, 2, half * 2, 12, 0, 0x45566b);
+}
+function freeSpot(x, z, half, margin) {
+  for (let r = 0; r < 24; r += 1.5) {
+    const n = r ? 10 : 1;
+    for (let k = 0; k < n; k++) {
+      const a = k / n * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+      if (Math.abs(px) > half - 2 || Math.abs(pz) > half - 2) continue;
+      if (!boxes.some(b => px > b.x0 - margin && px < b.x1 + margin && pz > b.z0 - margin && pz < b.z1 + margin)) return [px, pz];
+    }
+  }
+  return [x, z];
+}
+
+const WEAPON_LIST = [3, 2, 5, 1, 0, 6, 7, 8, 9, 0, 2, 3, 5, 4, 1, 6, 7, 8, 9]; // includes the three new weapons
+
+export function loadMap(id) {
+  clear();
+  const def = MAPS[id] || MAPS.blockout;
+  const cfg = def.build({ rnd: rng(def.seed), boxes, box, stairs, walls });
+  world.half = cfg.half; world.id = def.id; world.name = def.name;
+
+  scene.background.set(cfg.sky);
+  scene.fog.color.set(cfg.fog[0]); scene.fog.near = cfg.fog[1]; scene.fog.far = cfg.fog[2];
+
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(cfg.half * 2, cfg.half * 2), new THREE.MeshLambertMaterial({ color: cfg.floor }));
+  fl.rotation.x = -Math.PI / 2; scene.add(fl); objs.push(fl);
+  const g = new THREE.GridHelper(cfg.half * 2, cfg.half, cfg.grid[0], cfg.grid[1]); g.position.y = .02; scene.add(g); objs.push(g);
+
+  for (const s of cfg.spawns) SPAWNS.push(freeSpot(s[0], s[1], cfg.half, 1.2));
+  for (const s of (cfg.chestSpots || ringFallback(cfg.half * .55, 6))) { const p=freeSpot(s.x,s.z,cfg.half,1.2); CHEST_SPOTS.push({x:p[0],z:p[1]}); }
+
+  const pr = rng(def.seed + 999), gap = cfg.pickGap || 9;
+  let tries = 0;
+  while (PICKUP_SPOTS.length < cfg.pickups && tries++ < 800) {
+    let x, z;
+    if (cfg.pickAt) { const c = cfg.pickAt[(pr() * cfg.pickAt.length) | 0]; x = c[0]; z = c[1]; }
+    else { const f = freeSpot((pr() - .5) * (cfg.half * 2 - 12), (pr() - .5) * (cfg.half * 2 - 12), cfg.half, 1.4); x = f[0]; z = f[1]; }
+    if (PICKUP_SPOTS.some(p => Math.hypot(p.x - x, p.z - z) < gap)) continue;
+    if (SPAWNS.some(s => Math.hypot(s[0] - x, s[1] - z) < 4)) continue;
+    PICKUP_SPOTS.push({ x, z, w: WEAPON_LIST[PICKUP_SPOTS.length % WEAPON_LIST.length] });
+  }
+}
+
+function ringFallback(r,n) { return Array.from({length:n},(_,i)=>({x:Math.cos(i/n*Math.PI*2)*r,z:Math.sin(i/n*Math.PI*2)*r})); }

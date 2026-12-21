@@ -1,0 +1,104 @@
+// Shared weapon pickups, chests and small health/shield loot drops.
+import { THREE, scene, boxGeo } from './Engine.js';
+import { S } from './gamestate.js';
+import { W } from './Weapons.js';
+import { GAME } from '../../config.js';
+import { PICKUP_SPOTS, CHEST_SPOTS, boxes, world } from './Map.js';
+import { feed } from './FX.js';
+import { tone } from './AudioManager.js';
+import { buildWeapon } from './WeaponModels.js';
+import { buildVM } from './Combat.js';
+import { send } from '../network/NetworkManager.js';
+
+export const pk = [], chests = [];
+const beamGeo = new THREE.CylinderGeometry(.35, .35, 3, 10, 1, true);
+function putPickup(p,i){while(pk.length<=i)pk.push(null);pk[i]=p;return p;}
+function weaponPickup(x,z,w,i,kind='weapon') {
+  const def=W[w], g=new THREE.Group(), b=buildWeapon(w); b.scale.setScalar(kind==='weapon'?1.5:1.15); b.position.y=1; g.add(b);
+  const beam=new THREE.Mesh(beamGeo,new THREE.MeshBasicMaterial({color:def.c,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  beam.position.y=1.5; beam.userData.own=true; g.add(beam); g.position.set(x,0,z); scene.add(g);
+  const p={x,z,w,mesh:g,box:b,on:true,t:0,i,kind}; return putPickup(p,i);
+}
+function makeChest(x,z,i) {
+  const g=new THREE.Group(), wood=new THREE.MeshLambertMaterial({color:0x80502d}), trim=new THREE.MeshLambertMaterial({color:0xe6b34d});
+  const base=new THREE.Mesh(boxGeo,wood); base.scale.set(1.2,.65,.85); base.position.y=.42; g.add(base);
+  const lid=new THREE.Mesh(boxGeo,wood); lid.scale.set(1.23,.2,.88); lid.position.y=.83; g.add(lid);
+  const band=new THREE.Mesh(boxGeo,trim); band.scale.set(.16,.72,.9); band.position.set(0,.48,0); g.add(band);
+  g.position.set(x,0,z); scene.add(g); chests.push({x,z,i,mesh:g,lid,open:false});
+}
+function boosterPickup(x,z,kind,i){
+  const g=new THREE.Group(),color=kind==='shield'?0x39bfff:0x5bff85,orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.28}));
+  orb.position.y=1;g.add(orb);g.position.set(x,0,z);scene.add(g);putPickup({x,z,w:4,mesh:g,box:orb,on:true,t:0,i,kind},i);
+}
+export function initPickups() {
+  for(const p of pk){if(!p)continue;scene.remove(p.mesh);p.mesh.traverse(o=>{if(o.material&&o.userData.own)o.material.dispose();});} pk.length=0;
+  for(const c of chests){scene.remove(c.mesh);c.mesh.traverse(o=>{if(o.material)o.material.dispose();});} chests.length=0;
+  PICKUP_SPOTS.forEach((s,i)=>weaponPickup(s.x,s.z,s.w,i));
+  CHEST_SPOTS.forEach((s,i)=>makeChest(s.x,s.z,i));
+}
+function take(p){p.on=false;p.t=GAME.PICKUP_RESPAWN;p.mesh.visible=false;}
+export function remoteTake(i){const p=pk[i];if(p&&p.on)take(p);}
+export function addRemoteDrop(i,w,x,z){if(pk[i])return;weaponPickup(x,z,w,i,'drop');}
+function safeDrop(x,z){
+  const lim=world.half-2;
+  for(let r=0;r<=4;r+=.8)for(let a=0;a<8;a++){
+    const q=a*Math.PI/4,px=Math.max(-lim,Math.min(lim,x+Math.cos(q)*r)),pz=Math.max(-lim,Math.min(lim,z+Math.sin(q)*r));
+    if(!boxes.some(b=>px>.55+b.x0&&px<b.x1+.55&&pz>.55+b.z0&&pz<b.z1+.55))return[px,pz];
+  }
+  return[Math.max(-lim,Math.min(lim,x)),Math.max(-lim,Math.min(lim,z))];
+}
+function collect(P,p){
+  const w=W[p.w],a=P.ammo[p.w];
+  if(P.has[p.w]){if(a.r>=w.res&&a.m>=w.mag)return false;a.r=Math.min(w.res*2,a.r+Math.ceil(w.res/2));feed('+ '+w.n+' ammo');}
+  else {const slot=P.slots.findIndex(x=>x==null);if(slot<0){if((p.notice||0)<=0){feed('5 slots full — press G to drop a weapon');p.notice=1.5;}return false;}
+    P.has[p.w]=true;P.slots[slot]=p.w;a.m=w.mag;a.r=w.res;P.slot=slot;P.wi=p.w;P.rel=0;P.cool=.25;buildVM();feed('Picked up '+w.n);}
+  tone(700,.08,'triangle',.12,1100);return true;
+}
+export function dropWeapon(wi,x=S.P?.x||0,z=S.P?.z||0,broadcast=true){
+  const P=S.P,slot=P?.slots.indexOf(wi);if(!P||slot<0)return false;if(wi===4){feed('Keep your pistol; select another weapon to drop it');return false;}
+  P.slots[slot]=null;P.has[wi]=false;if(P.wi===wi){P.burstLeft=0;const fallback=P.slots.findIndex(v=>v!=null);P.slot=fallback<0?0:fallback;P.wi=P.slots[P.slot]??4;buildVM();}
+  const i=pk.length,[dx,dz]=safeDrop(x,z);weaponPickup(dx,dz,wi,i,'drop');if(broadcast&&S.online)send('d',{i,w:wi,x:dx,z:dz});return true;
+}
+export function dropLoadout(P){
+  for(const wi of [...P.slots])if(wi!=null&&wi!==4)dropWeapon(wi,P.x+(Math.random()-.5)*2,P.z+(Math.random()-.5)*2);
+}
+export function openChest(i,remote=false,loot=null,actor=null,weapon=null,pickupIndex=null){
+  const c=chests[i];if(!c||c.open)return;c.open=true;c.lid.rotation.x=-1.15;
+  const kind=loot||(['weapon','weapon','shield','health'][(Math.random()*4)|0]);
+  if(!remote){const P=S.P;
+    const pi=pk.length;
+    if(kind==='shield'||kind==='health'){boosterPickup(c.x+1.5,c.z,kind,pi);}
+    else {weapon=[0,1,2,3,5,6,7,8,9][(Math.random()*9)|0];weaponPickup(c.x+1.5,c.z,weapon,pi,'drop');feed('Chest: '+W[weapon].n);}
+    send('o',{i,loot:kind,actor:S.P?.id,w:weapon,pi});
+  } else {
+    const pi=pickupIndex??pk.length;
+    if(kind==='weapon')weaponPickup(c.x+1.5,c.z,weapon??0,pi,'drop');
+    else boosterPickup(c.x+1.5,c.z,kind,pi);
+  }
+  tone(900,.14,'triangle',.1,500);
+}
+export function interactChest(){const P=S.P;if(!P?.alive)return;let best=-1,bd=2.5;for(const c of chests){const d=Math.hypot(P.x-c.x,P.z-c.z);if(!c.open&&d<bd){best=c.i;bd=d;}}if(best>=0)openChest(best);}
+export function remoteOpenChest(i,loot,actor,weapon,pi){openChest(i,true,loot,actor,weapon,pi);}
+export function getRoomLoot(){return{p:pk.map(p=>p?{x:p.x,z:p.z,w:p.w,kind:p.kind,on:p.on,t:p.t}:null),c:chests.map(c=>c.open)};}
+export function applyRoomLoot(state){
+  if(!state)return;
+  for(let i=0;i<(state.p||[]).length;i++){
+    const item=state.p[i];if(!item)continue;const kind=item.kind||'drop';let p=pk[i];
+    if(p&&(p.kind!==kind||p.w!==item.w)){scene.remove(p.mesh);p.mesh.traverse(o=>{if(o.material&&o.userData.own)o.material.dispose();});p=null;}
+    if(!p){if(kind==='health'||kind==='shield')boosterPickup(item.x,item.z,kind,i);else weaponPickup(item.x,item.z,item.w,i,kind);p=pk[i];}
+    p.x=item.x;p.z=item.z;p.w=item.w;p.kind=item.kind||p.kind;
+    if(item.on&&!p.on){p.on=true;p.mesh.visible=true;}else if(!item.on&&p.on)take(p);
+    if(!item.on&&Number.isFinite(item.t))p.t=item.t;
+  }
+  for(let i=0;i<(state.c||[]).length;i++)if(state.c[i]&&chests[i]&&!chests[i].open){chests[i].open=true;chests[i].lid.rotation.x=-1.15;}
+}
+export function updatePickups(dt){
+  const P=S.P,now=performance.now()/1000;
+  for(const p of pk){if(!p)continue;if(p.notice>0)p.notice-=dt;if(!p.on){p.t-=dt;if(p.t<=0){p.on=true;p.mesh.visible=true;}continue;}p.box.rotation.y+=dt*1.8;p.box.position.y=1+Math.sin(now*2+p.i)*.12;
+    if(P&&P.alive&&Math.abs(P.x-p.x)<1.2&&Math.abs(P.z-p.z)<1.2&&P.y<1.5){
+      let got=false;if(p.kind==='shield'){const n=Math.min(50,P.maxShield-P.shield);if(n){P.shield+=n;feed(`Shield +${n}`);got=true;}}
+      else if(p.kind==='health'){const n=Math.min(50,P.mhp-P.hp);if(n){P.hp+=n;feed(`Health +${n}`);got=true;}}
+      else got=collect(P,p);
+      if(got){take(p);send('p',{i:p.i});}
+    }}
+}

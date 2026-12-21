@@ -1,0 +1,7 @@
+.desktop-env/
+.git-tools/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+*.log
