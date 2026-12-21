@@ -36,7 +36,7 @@ export function refreshLook(e) {
 export function mkEnt(name, bot, i) {
   const e = { name, bot, team: -1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, hp: 100, mhp: 100, shield: 100, maxShield: 100, kills: 0, deaths: 0, alive: true, wi: 0, slot: 0, slots: [4,null,null,null,null], cool: 0, rel: 0, prot: 0, grounded: false, hit: false,
     tgt: null, think: 0, react: 0, strafe: 1, sTimer: 0, goal: null, stuck: 0, lx: 0, lz: 0, ammo: W.map(w => ({ m: w.mag, r: w.res })), has: W.map(() => false),
-    mesh: bot ? mkMesh(BOT_COLORS[i % BOT_COLORS.length]) : null, tag: null, regen: 0, trig: false };
+    mesh: mkMesh(bot ? BOT_COLORS[i % BOT_COLORS.length] : 0x3c9fea), tag: null, regen: 0, trig: false };
   if (e.mesh) { e.tag = e.mesh.userData.tag; refreshLook(e); }
   S.ents.push(e); return e;
 }

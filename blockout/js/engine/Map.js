@@ -26,7 +26,7 @@ function clear() {
 function box(cx, cz, w, d, h, y0 = 0, col = 0x5a6b82) {
   boxes.push({ x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: cz + d / 2, y0, y1: y0 + h });
   const m = new THREE.Mesh(boxGeo, mat(col)); m.scale.set(w, h, d); m.position.set(cx, y0 + h / 2, cz);
-  m.userData.shared = true; scene.add(m); objs.push(m);
+  m.castShadow = true; m.receiveShadow = true; m.userData.shared = true; scene.add(m); objs.push(m);
 }
 // Stairs rise from (x,z) in direction (dx,dz); step height sh keeps them walkable (auto-step <= 0.5).
 function stairs(x, z, dx, dz, n, width, len, sh, col) {
@@ -71,7 +71,7 @@ export function loadMap(id) {
   scene.fog.color.set(cfg.fog[0]); scene.fog.near = cfg.fog[1]; scene.fog.far = cfg.fog[2];
 
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(cfg.half * 2, cfg.half * 2), new THREE.MeshLambertMaterial({ color: cfg.floor }));
-  fl.rotation.x = -Math.PI / 2; scene.add(fl); objs.push(fl);
+  fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl); objs.push(fl);
   const g = new THREE.GridHelper(cfg.half * 2, cfg.half, cfg.grid[0], cfg.grid[1]); g.position.y = .02; scene.add(g); objs.push(g);
 
   for (const s of cfg.spawns) SPAWNS.push(freeSpot(s[0], s[1], cfg.half, 1.2));

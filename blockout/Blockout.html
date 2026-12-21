@@ -52,18 +52,19 @@
   <div class="row"><button class="p" id="create">CREATE ROOM</button><button id="play">PLAY OFFLINE</button></div>
   <div class="row"><input id="sRoom" class="code" type="text" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters"><button class="p" id="join">JOIN ROOM</button></div>
   <div class="row"><button id="fsb">FULLSCREEN</button></div>
-  <p style="font-size:12px;opacity:.7;max-width:560px"><b>Create</b> uses the selected mode, map and bot settings. Join with a room code to use the host's setup. Explore for weapons and chests.<br>WASD/arrows move Â· Space jump Â· Shift sprint Â· Mouse aim/fire Â· Right-click aim Â· R reload Â· 1â€“5 weapon slots Â· E open chest Â· G drop weapon Â· Tab scoreboard Â· Esc pause. Mobile: left stick move, drag right side to look.</p>
+  <p style="font-size:12px;opacity:.7;max-width:560px"><b>Create</b> uses the selected mode, map and bot settings. Join with a room code to use the host's setup. Explore for weapons and chests.<br>WASD/arrows move · Space jump · Shift sprint · Mouse aim/fire · Right-click aim · V switch camera · R reload · 1–5 weapon slots · E open chest · G drop weapon · Tab scoreboard · Esc pause. Mobile: left stick move, drag right side to look; use VIEW to change camera.</p>
 </div>
 
 <div id="hud" class="hide">
   <div id="vig"></div><div id="scope"></div>
   <div id="score"></div>
   <div id="top"><span id="time">3:00</span><small id="mode">FREE FOR ALL</small></div>
+  <div id="viewMode">FIRST PERSON · V</div>
   <div id="feed"></div>
   <div id="cross"></div><div id="hm" aria-hidden="true"></div>
   <div id="bl"><div>HEALTH <span id="hpn">100</span></div><div id="hpb"><div id="hpf"></div></div><div class="shlabel">SHIELD <span id="shn">100</span> <small>absorbs damage first</small></div><div id="shb"><div id="shf"></div></div></div>
   <div id="br"><div id="wbar"></div><div id="ammo">30 / 120</div><div id="wn"></div></div>
-  <div id="resp" class="hide"><div>ELIMINATED</div><div id="rc">3</div></div>
+  <div id="resp" class="hide"><div class="resp-title">ELIMINATED</div><div id="following">FOLLOWING THE PLAYER WHO ELIMINATED YOU</div><div id="rc">RESPAWN IN 3</div><button id="respawnNow" disabled>RESPAWN IN 3</button><small>Press ENTER when ready</small></div>
 </div>
 
 <div id="touch" class="hide">
@@ -78,6 +79,7 @@
   <div class="tb" data-a="drop" style="right:255px;bottom:145px;width:54px;height:54px">DROP</div>
   <div class="tb" data-a="sb" style="left:12px;top:56px;width:44px;height:44px">TAB</div>
   <div class="tb" data-a="pause" style="left:12px;top:8px;width:44px;height:44px">II</div>
+  <div class="tb" data-a="view" style="left:66px;top:8px;width:54px;height:44px;border-radius:12px">VIEW</div>
 </div>
 
 <div id="sb" class="hide"><table id="sbt"></table></div>

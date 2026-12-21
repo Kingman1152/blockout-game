@@ -6,7 +6,7 @@ import { world } from './Map.js';
 import { $ } from './utils.js';
 import { audio, vol } from './AudioManager.js';
 import { switchW } from './Combat.js';
-import { startMatch, toMenu, setPause, createRoom, joinRoom } from './Game.js';
+import { startMatch, toMenu, setPause, createRoom, joinRoom, respawnPlayer } from './Game.js';
 import { net } from '../network/NetworkManager.js';
 
 export function toast(m, col = '#c33', ms = 4500) {
@@ -100,5 +100,6 @@ export function initMenu() {
   $('#tomenu').addEventListener('click', toMenu);
   $('#resume').addEventListener('click', () => setPause(false));
   $('#leave').addEventListener('click', toMenu);
+  $('#respawnNow').addEventListener('click', respawnPlayer);
   $('#fsb').addEventListener('click', () => toggleFS()); $('#fs2').addEventListener('click', () => toggleFS());
 }

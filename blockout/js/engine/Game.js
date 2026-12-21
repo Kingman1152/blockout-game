@@ -35,7 +35,7 @@ export function startMatch(opts = {}) {
   }
   for (const e of S.ents) spawn(e);
   P.yaw = Math.atan2(P.x, P.z); buildVM(); buildWbar();
-  S.matchT = S.online ? 1e9 : GAME.MATCH_TIME; S.state = 'play'; S.paused = false; S.fireHeld = false; S.ads = false; S.respT = 0; S.spectateId = null;
+  S.matchT = S.online ? 1e9 : GAME.MATCH_TIME; S.state = 'play'; S.paused = false; S.fireHeld = false; S.ads = false; S.respT = 0; S.spectateId = null; S.spectateTarget = null;
   for (const k in S.keys) S.keys[k] = false; $('#feed').innerHTML = '';
   for (const id of ['menu', 'end', 'pause', 'sb']) $('#' + id).classList.add('hide');
   $('#resp').classList.add('hide'); $('#hud').classList.remove('hide');
@@ -63,6 +63,14 @@ export function setPause(v) {
   else if (!S.touch) canvas.requestPointerLock?.();
 }
 
+export function respawnPlayer() {
+  const p = S.P;
+  if (!p || p.alive || S.state !== 'play' || S.respT > 0) return;
+  spawn(p); S.spectateId = null; S.spectateTarget = null;
+  $('#resp').classList.add('hide'); buildVM();
+  if (net.on) sendState();
+}
+
 export function toMenu() {
   netStop(); S.state = 'menu'; S.paused = false; document.exitPointerLock?.();
   for (const id of ['end', 'pause', 'hud', 'touch']) $('#' + id).classList.add('hide');
@@ -79,8 +87,7 @@ export function sim(dt) {
     }
     if (e.cool > 0) e.cool -= dt; if (e.prot > 0) e.prot -= dt;
     if (!e.alive) {
-      e.respawn -= dt;
-      if (e.respawn <= 0) { spawn(e); if (e === P && e.alive) { S.spectateId = null; $('#resp').classList.add('hide'); buildVM(); if (net.on) sendState(); } }
+      if (e !== P) { e.respawn -= dt; if (e.respawn <= 0) spawn(e); }
       continue;
     }
     if(e.burstLeft>0){
@@ -104,7 +111,12 @@ export function sim(dt) {
     if (!S.fireHeld) P.trig = false;
   }
   updatePickups(dt);
-  if (!P.alive) { S.respT -= dt; $('#rc').textContent = Math.max(1, Math.ceil(S.respT)); }
+  if (!P.alive) {
+    S.respT = Math.max(0, S.respT - dt);
+    const left = Math.ceil(S.respT), b = $('#respawnNow');
+    $('#rc').textContent = left ? `RESPAWN IN ${left}` : 'READY';
+    b.disabled = S.respT > 0; b.textContent = S.respT > 0 ? `RESPAWN IN ${left}` : 'RESPAWN';
+  }
 }
 
 // ---------- rooms ----------

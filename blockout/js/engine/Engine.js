@@ -7,6 +7,8 @@ export { THREE };
 export const canvas = $('#c');
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: !S.touch, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, S.touch ? 1.25 : 1.75));
+renderer.shadowMap.enabled = !S.touch;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 export const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87b6dd);
@@ -19,6 +21,11 @@ scene.add(cam);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.7));
 const sun = new THREE.DirectionalLight(0xffffff, 1.5);
 sun.position.set(30, 60, 20);
+sun.castShadow = !S.touch;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 1, far: 200 });
+sun.shadow.bias = -0.00025;
+sun.shadow.normalBias = 0.035;
 scene.add(sun);
 
 export const vm = new THREE.Group();   // first-person weapon model

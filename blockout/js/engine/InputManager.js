@@ -5,7 +5,7 @@ import { W } from './Weapons.js';
 import { $ } from './utils.js';
 import { audio } from './AudioManager.js';
 import { startReload, switchW, cycleW } from './Combat.js';
-import { setPause } from './Game.js';
+import { setPause, respawnPlayer } from './Game.js';
 import { toggleFS } from './UI.js';
 import { dropWeapon, interactChest } from './Pickups.js';
 
@@ -34,6 +34,7 @@ export function initInput() {
     if (S.state !== 'play') return;
     if (GAMEKEYS.test(e.code)) e.preventDefault();
     if (e.code === 'Tab') { S.sbOn = true; return; }
+    if (!S.P?.alive) { if ((e.code === 'Enter' || e.code === 'Space') && S.respT <= 0) respawnPlayer(); return; }
     if (e.code === 'Escape') { if (document.pointerLockElement !== cv) setPause(!S.paused); return; }
     if (S.paused) return;
     if (!e.repeat) {
@@ -43,6 +44,7 @@ export function initInput() {
       if (e.code === 'KeyG' && S.P?.alive) dropWeapon(S.P.wi);
       if (e.code === 'KeyE') interactChest();
       if (e.code === 'KeyF') toggleFS();
+      if (e.code === 'KeyV') S.cameraMode = S.cameraMode === 'third' ? 'first' : 'third';
     }
   });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Tab') S.sbOn = false; });
@@ -106,6 +108,7 @@ export function initInput() {
       e.preventDefault(); e.stopPropagation(); audio(); b.classList.add('on');
       if (a === 'fire') S.fireHeld = true; if (a === 'ads') S.ads = !S.ads; if (a === 'jump') tj.jump = true;
       if (a === 'reload') startReload(S.P); if (a === 'swap') cycleW(1);
+      if (a === 'view' && S.P?.alive) S.cameraMode = S.cameraMode === 'third' ? 'first' : 'third';
       if (a === 'drop' && S.P?.alive) dropWeapon(S.P.wi); if (a === 'open') interactChest();
       if (a === 'sb') S.sbOn = !S.sbOn; if (a === 'pause') setPause(true);
     }, { passive: false });

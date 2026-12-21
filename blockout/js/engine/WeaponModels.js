@@ -17,8 +17,8 @@ export const GRIP = [.08, .1, .07, .05, .03, .08, 0, .08, .07, .03];
 export const MUZZLE = [-.72, -.99, -.42, -.73, -.17, -.72, -.63, -.7, -.68, -.22];
 const MY = [.02, .02, .02, .03, .035, .03, .03, .02, .02, .035];
 
-const bx = (g, w, h, d, x, y, z, col, rx = 0) => { const m = new THREE.Mesh(boxGeo, M(col)); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.x = rx; g.add(m); return m; };
-const cy = (g, r, len, x, y, z, col) => { const m = new THREE.Mesh(cylGeo, M(col)); m.scale.set(r * 2, len, r * 2); m.position.set(x, y, z); m.rotation.x = Math.PI / 2; g.add(m); return m; };
+const bx = (g, w, h, d, x, y, z, col, rx = 0) => { const m = new THREE.Mesh(boxGeo, M(col)); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true; g.add(m); return m; };
+const cy = (g, r, len, x, y, z, col) => { const m = new THREE.Mesh(cylGeo, M(col)); m.scale.set(r * 2, len, r * 2); m.position.set(x, y, z); m.rotation.x = Math.PI / 2; m.castShadow = true; g.add(m); return m; };
 
 export function buildWeapon(wi, opt = {}) {
   const g = new THREE.Group(), A = W[wi].c;
@@ -95,6 +95,8 @@ export function buildWeapon(wi, opt = {}) {
     for (let i = 0; i < 5; i++) bx(g, .032, .009, .018, 0, .107, -.28 + i * .045, LIGHT);
     bx(g, .009, .045, .11, -.034, .005, -.12, A); // receiver accent plate
     bx(g, .009, .045, .11, .034, .005, -.12, MID);
+    bx(g, .012, .035, .07, .039, .035, -.055, LIGHT); // bolt detail
+    bx(g, .018, .02, .055, 0, .105, MUZZLE[wi] + .08, A); // front sight bead
   } else {
     bx(g, .026, .012, .12, 0, .064, -.06, DARK); // compact sight rail
     bx(g, .012, .024, .025, 0, .079, -.105, LIGHT);
@@ -113,6 +115,10 @@ export function buildWeapon(wi, opt = {}) {
     bx(g, .028, .022, .038, 0, .135, -.12, wi === 8 ? 0x63e6d1 : 0x78caff);
   } else if (wi === 3 || wi === 5) { // heat shield and side vent details
     for (let i = 0; i < 3; i++) bx(g, .012, .018, .055, .039, .025, -.18 - i * .07, DARK);
+  }
+  if (wi !== 6) {
+    cy(g, .028, .035, 0, MY[wi], MUZZLE[wi] + .015, LIGHT); // reinforced muzzle collar
+    bx(g, .016, .025, .045, -.052, -.01, .02, A); // fire selector accent
   }
   const mz = new THREE.Mesh(boxGeo, flashMat); mz.scale.set(.12, .12, .07); mz.position.set(0, MY[wi], MUZZLE[wi] - .04); mz.visible = false; g.add(mz);
   g.userData.muzzle = mz;

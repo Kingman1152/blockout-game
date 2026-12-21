@@ -33,6 +33,8 @@ export function hurt(v, amt, att, head, wn) {
     if (v === S.P) {
       dropLoadout(v);
       S.spectateId = att && att !== v ? att.id : null;
+      S.spectateTarget = att && att !== v && Number.isFinite(att.x) ? att : null;
+      $('#following').textContent = att && att !== v ? `FOLLOWING ${att.name || 'THE KILLER'}` : 'NO KILLER TO FOLLOW';
       S.respT = 3; $('#resp').classList.remove('hide'); $('#scope').style.display = 'none'; S.P.trig = false;
       if (net.on) { send('x', { k: att.id || null, kn: att.name, vn: v.name, w: wn, h: head ? 1 : 0 }); sendState(); }
     }
